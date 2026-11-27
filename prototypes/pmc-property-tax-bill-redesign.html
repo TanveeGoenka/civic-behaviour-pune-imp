@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMC Property Tax Bill (redesign concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1e2329; --muted:#5e6672; --line:#dfe3ea; --bg:#eef1f5; --paper:#ffffff;
+  --brand:#7a1f2b; --brand-soft:#f6e9eb;
+  --accent:#1f6f8b; --accent-soft:#e6f1f5;
+  --good:#2b7a4b; --good-soft:#e5f3ea;
+  --warn:#9a5b00; --warn-soft:#fff2db;
+  --bar:#1f6f8b; --bar-muted:#c9d6de;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,"Noto Sans Devanagari",system-ui,sans-serif}
+.toolbar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;justify-content:center;padding:10px 16px;flex-wrap:wrap}
+.toolbar span{color:var(--muted);font-size:13px;margin-right:4px}
+.toolbar button{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:999px;cursor:pointer}
+.toolbar button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.page{max-width:860px;margin:24px auto;background:var(--paper);border-radius:14px;box-shadow:0 2px 18px rgba(0,0,0,.06);overflow:hidden}
+header.top{display:flex;gap:16px;align-items:center;padding:22px 28px;background:var(--brand);color:#fff}
+.logo{width:56px;height:56px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+header.top h1{margin:0;font-size:20px;line-height:1.25}
+header.top p{margin:2px 0 0;opacity:.85;font-size:13px}
+.copy{margin-left:auto;text-align:right;font-size:12px;opacity:.9}
+.section{padding:22px 28px;border-top:1px solid var(--line)}
+.section h2{margin:0 0 12px;font-size:16px}
+.mr{display:block;font-size:.86em;color:var(--muted);font-weight:500}
+h2 .mr,h1 .mr{color:inherit;opacity:.8}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.kv{font-size:13px}.kv b{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.due{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px}
+.card.big{background:var(--brand-soft);border-color:transparent}
+.amt{font-size:28px;font-weight:700;letter-spacing:-.01em}
+.small{font-size:12.5px;color:var(--muted)}
+.waste{background:var(--accent-soft)}
+.score{display:flex;align-items:baseline;gap:10px}
+.score .n{font-size:44px;font-weight:700;color:var(--accent)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:8px;border-bottom:1px solid var(--line);position:relative}
+.bars .b{flex:1;background:var(--bar);border-radius:4px 4px 0 0;position:relative}
+.bars .b.low{background:var(--bar-muted)}
+.target{position:absolute;left:0;right:0;border-top:2px dashed var(--warn)}
+.target span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--warn);background:var(--accent-soft);padding:0 4px}
+.months{display:flex;gap:6px;font-size:11px;color:var(--muted);margin-top:4px}
+.months span{flex:1;text-align:center}
+.credit{background:#fff;border-radius:12px;padding:14px;border:1px solid var(--line)}
+.next{background:#fff;border-left:4px solid var(--accent);border-radius:8px;padding:12px 14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .v{font-size:22px;font-weight:700}
+.meter{height:8px;background:#e6eaef;border-radius:99px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.hl td{background:var(--accent-soft)}
+tr.total td{font-weight:700;border-bottom:none;font-size:15px}
+.hist{display:flex;align-items:flex-end;gap:18px;height:110px}
+.hist .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.hist .stack{width:46px;display:flex;flex-direction:column-reverse}
+.hist .s1{background:var(--bar-muted)}.hist .s2{background:var(--accent)}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.steps div{border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px}
+.steps div::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:12px;margin-bottom:6px}
+.wa{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}
+.qr{width:120px;height:120px;border:1px solid var(--line);border-radius:8px;background:
+ repeating-linear-gradient(0deg,#1e2329 0 6px,#fff 6px 12px),repeating-linear-gradient(90deg,#1e2329 0 6px,#fff 6px 12px);background-blend-mode:difference;opacity:.85}
+.menu{display:flex;flex-wrap:wrap;gap:6px}
+.menu span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:#fff}
+footer{padding:16px 28px;font-size:12px;color:var(--muted);background:#fafbfc;border-top:1px solid var(--line)}
+.concept{background:var(--warn-soft);color:var(--warn);font-size:12.5px;text-align:center;padding:8px 16px}
+@media (max-width:720px){.g3,.g4,.due,.steps,.g2{grid-template-columns:1fr}.wa{grid-template-columns:1fr}.page{margin:0;border-radius:0}}
+/* alignment fixes */
+.menu > span{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;line-height:1.3;padding:6px 12px;border-radius:12px}
+.menu .mr{display:block;font-size:.9em;margin:0;padding:0;border:0;background:none}
+.toolbar span{border:0}
+.wa h2 .mr{margin-top:2px}
+.small .mr,.kv .mr{margin-top:1px}
+.card,.stat,.credit{display:flex;flex-direction:column;gap:4px}
+.stat .meter{margin-top:auto}
+.grid.g4 .stat,.grid.g2 .stat{height:100%}
+td .mr,th .mr{margin-top:1px}
+@page{size:A4;margin:12mm}
+@media print{
+  .toolbar,.concept{display:none}
+  body{background:#fff;font-size:11.5px}
+  .page{box-shadow:none;margin:0;max-width:none;width:186mm;border-radius:0}
+  header.top{padding:14px 18px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .section{padding:12px 18px;break-inside:avoid;page-break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .amt{font-size:22px}.score .n{font-size:34px}.stat .v{font-size:18px}
+  .bars{height:90px}.hist{height:90px}
+  .g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}.due{grid-template-columns:1.3fr 1fr 1fr}.steps{grid-template-columns:repeat(3,1fr)}.wa{grid-template-columns:100px 1fr}
+  .qr{width:100px;height:100px}
+  section.waste{break-before:auto}
+  footer{padding:10px 18px}
+}
+</style>
+</head>
+<body><div style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#111827;color:#fff;padding:8px 12px;font:12px/1.4 Arial,sans-serif;text-align:center">Student design prototype (IMP 2026, Group 34). Not an official Government of India, Parivahan or PMC service. All data is dummy.</div>
+<div class="toolbar" role="group" aria-label="Language">
+  <span>Language / भाषा:</span>
+  <button data-mode="en">English</button>
+  <button data-mode="mr">मराठी</button>
+  <button data-mode="both" aria-pressed="true">Both / दोन्ही</button>
+  <button onclick="window.print()">Download / Print</button>
+</div>
+<div class="concept">Design concept. All names, numbers and amounts are examples, not real data.</div>
+
+<main class="page">
+  <header class="top"><meta name="robots" content="noindex, nofollow">
+    <div class="logo">PMC</div>
+    <div>
+      <h1><t data-en="Pune Municipal Corporation" data-mr="पुणे महानगरपालिका"></t></h1>
+      <p><t data-en="Property tax bill · 1 April 2026 to 31 March 2027" data-mr="मालमत्ता कर देयक · १ एप्रिल २०२६ ते ३१ मार्च २०२७"></t></p>
+    </div>
+    <div class="copy"><t data-en="Taxpayer copy" data-mr="करदाता प्रत"></t><br>Bill no. PMC/26-27/000000</div>
+  </header>
+
+  <section class="section">
+    <div class="grid g4">
+      <div class="kv"><b><t data-en="Property ID" data-mr="मालमत्ता क्रमांक"></t></b>PTN 00-000-0000</div>
+      <div class="kv"><b><t data-en="Ward" data-mr="प्रभाग"></t></b>Aundh–Baner</div>
+      <div class="kv"><b><t data-en="Bill date" data-mr="देयक दिनांक"></t></b>01/04/2026</div>
+      <div class="kv"><b><t data-en="Use" data-mr="वापर"></t></b><t data-en="Residential" data-mr="निवासी"></t></div>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="kv"><b><t data-en="Owner" data-mr="मालक"></t></b>[Owner name]</div>
+      <div class="kv"><b><t data-en="Address" data-mr="पत्ता"></t></b>Flat 1104, B-Wing, [Society name] CHS, Baner, Pune 411045</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><t data-en="What you need to pay" data-mr="तुम्हाला भरायची रक्कम"></t></h2>
+    <div class="due">
+      <div class="card big">
+        <div class="small"><t data-en="Total for the year" data-mr="वर्षाची एकूण रक्कम"></t></div>
+        <div class="amt"><s style="color:var(--muted);font-size:18px;font-weight:500">₹9,309</s> ₹9,208</div><div class="small" style="color:var(--good);font-weight:600"><t data-en="Waste credit −₹101 applied" data-mr="कचरा सवलत −₹१०१ वजा"></t></div>
+        <div class="small"><t data-en="Pay the full year by 31 May 2026 to get the early-payment discount on general tax." data-mr="संपूर्ण वर्षाचा कर ३१ मे २०२६ पूर्वी भरल्यास सामान्य करावर सवलत मिळेल."></t></div>
+      </div>
+      <div class="card">
+        <div class="small"><t data-en="1st half (Apr–Sep)" data-mr="पहिली सहामाही (एप्रिल–सप्टें.)"></t></div>
+        <div class="amt" style="font-size:22px">₹4,666</div>
+        <div class="small"><t data-en="Due 30 June 2026" data-mr="अंतिम तारीख ३० जून २०२६"></t></div>
+      </div>
+      <div class="card">
+        <div class="small"><t data-en="2nd half (Oct–Mar)" data-mr="दुसरी सहामाही (ऑक्टो.–मार्च)"></t></div>
+        <div class="amt" style="font-size:22px"><s style="color:var(--muted);font-size:15px;font-weight:500">₹4,643</s> ₹4,542</div>
+        <div class="small"><t data-en="Due 31 December 2026" data-mr="अंतिम तारीख ३१ डिसेंबर २०२६"></t></div>
+      </div>
+    </div>
+    <p class="small" style="margin:10px 0 0"><t data-en="Late payment: 2% interest per month after the due date." data-mr="उशिरा भरल्यास: अंतिम तारखेनंतर दरमहा २% व्याज."></t></p>
+  </section>
+
+  <section class="section waste">
+    <h2><t data-en="Your society’s waste segregation" data-mr="तुमच्या सोसायटीचे कचरा वर्गीकरण"></t></h2>
+    <div class="grid g2">
+      <div>
+        <div class="score"><span class="n">92%</span><span class="pill good"><t data-en="Above target (85%)" data-mr="लक्ष्यापेक्षा जास्त (८५%)"></t></span></div>
+        <p class="small" style="margin:2px 0 12px"><t data-en="Share of pickup days when your society handed over segregated waste, April 2025 to March 2026. Recorded daily by the SWaCH picker at pickup." data-mr="एप्रिल २०२५ ते मार्च २०२६ दरम्यान सोसायटीने वर्गीकृत कचरा दिलेल्या दिवसांचे प्रमाण. SWaCH कचरावेचक रोज नोंद करतात."></t></p>
+        <div class="bars" aria-label="Monthly segregation score">
+          <div class="target" style="bottom:85%"><span>85%</span></div>
+          <div class="b low" style="height:71%"></div><div class="b low" style="height:78%"></div><div class="b" style="height:86%"></div><div class="b" style="height:90%"></div><div class="b" style="height:93%"></div><div class="b" style="height:91%"></div><div class="b" style="height:94%"></div><div class="b" style="height:95%"></div><div class="b" style="height:96%"></div><div class="b" style="height:95%"></div><div class="b" style="height:97%"></div><div class="b" style="height:98%"></div>
+        </div>
+        <div class="months"><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span><span>J</span><span>F</span><span>M</span></div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="credit">
+          <div class="small"><t data-en="Your waste credit this year" data-mr="या वर्षीची तुमची कचरा सवलत"></t></div>
+          <div class="amt" style="font-size:24px">−₹101</div>
+          <div class="small"><t data-en="50% of your cleanliness tax, taken off this bill (in the 2nd half). All 280 flats in your society get it: ₹28,280 in total." data-mr="तुमच्या स्वच्छता कराच्या ५०%, या देयकातून वजा (दुसऱ्या सहामाहीत). सोसायटीतील सर्व २८० सदनिकांना मिळते: एकूण ₹२८,२८०."></t></div>
+        </div>
+        <div class="grid g2">
+          <div class="stat"><div class="small"><t data-en="Bags returned for mixing" data-mr="मिसळलेल्या कचऱ्यामुळे परत केलेल्या पिशव्या"></t></div><div class="v">46</div><div class="small"><t data-en="Down from 130 last year" data-mr="मागील वर्षी १३०"></t></div></div>
+          <div class="stat"><div class="small"><t data-en="Rank in your ward" data-mr="प्रभागातील क्रमांक"></t></div><div class="v">7 / 64</div><div class="small"><t data-en="Up from 22" data-mr="आधी २२"></t></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="next" style="margin-top:14px">
+      <strong style="display:block;margin-bottom:4px"><t data-en="Next step" data-mr="पुढील पाऊल"></t></strong>
+      <t data-en="Keep your society’s score above 85% to get the credit again next year. Send “Score” on WhatsApp to check it any month." data-mr="पुढील वर्षी पुन्हा सवलत मिळवण्यासाठी सोसायटीचे गुण ८५% पेक्षा जास्त ठेवा. कोणत्याही महिन्यात गुण पाहण्यासाठी WhatsApp वर “Score” पाठवा."></t>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><t data-en="PMC’s service to your society this year" data-mr="या वर्षी पुणे मनपाने तुमच्या सोसायटीला दिलेली सेवा"></t></h2>
+    <div class="grid g4">
+      <div class="stat"><div class="small"><t data-en="Pickups on time" data-mr="वेळेवर कचरा संकलन"></t></div><div class="v">94%</div><div class="meter"><i style="width:94%"></i></div><div class="small"><t data-en="Target 95%" data-mr="लक्ष्य ९५%"></t></div></div>
+      <div class="stat"><div class="small"><t data-en="Missed pickups" data-mr="चुकलेले संकलन"></t></div><div class="v">7</div><div class="small"><t data-en="Backup sent for 6" data-mr="६ वेळा पर्यायी व्यवस्था"></t></div></div>
+      <div class="stat"><div class="small"><t data-en="Complaints resolved in 48 hours" data-mr="४८ तासांत सोडवलेल्या तक्रारी"></t></div><div class="v">10 / 12</div><div class="meter"><i style="width:83%"></i></div></div>
+      <div class="stat"><div class="small"><t data-en="Ward waste processed (not dumped)" data-mr="प्रभागातील प्रक्रिया झालेला कचरा"></t></div><div class="v">71%</div><div class="meter"><i style="width:71%"></i></div></div>
+    </div>
+    <p class="small" style="margin:10px 0 0"><t data-en="These numbers show PMC’s side of the deal. If on-time pickups fall below target, your society keeps its full credit even if its score drops." data-mr="ही आकडेवारी पुणे मनपाची जबाबदारी दाखवते. वेळेवर संकलन लक्ष्यापेक्षा कमी झाल्यास, सोसायटीचे गुण घटले तरी पूर्ण सवलत मिळेल."></t></p>
+  </section>
+
+  <section class="section">
+    <h2><t data-en="Tax breakdown" data-mr="कराचा तपशील"></t></h2>
+    <table>
+      <thead><tr><th><t data-en="Item" data-mr="बाब"></t></th><th class="r"><t data-en="1st half" data-mr="पहिली सहामाही"></t></th><th class="r"><t data-en="2nd half" data-mr="दुसरी सहामाही"></t></th><th class="r"><t data-en="Year" data-mr="वर्ष"></t></th></tr></thead>
+      <tbody>
+        <tr><td><t data-en="General tax" data-mr="सामान्य कर"></t></td><td class="r">1,573</td><td class="r">1,564</td><td class="r">3,137</td></tr>
+        <tr><td><t data-en="Water benefit tax" data-mr="जल लाभ कर"></t></td><td class="r">862</td><td class="r">858</td><td class="r">1,720</td></tr>
+        <tr><td><t data-en="Sewerage and sewerage benefit tax" data-mr="मलनि:स्सारण व मलनि:स्सारण लाभ कर"></t></td><td class="r">1,217</td><td class="r">1,212</td><td class="r">2,429</td></tr>
+        <tr><td><t data-en="Education tax and cess" data-mr="शिक्षण कर व उपकर"></t></td><td class="r">507</td><td class="r">505</td><td class="r">1,012</td></tr>
+        <tr><td><t data-en="Road tax" data-mr="रस्ता कर"></t></td><td class="r">304</td><td class="r">303</td><td class="r">607</td></tr>
+        <tr><td><t data-en="Fire tax and tree cess" data-mr="अग्निशमन कर व वृक्ष उपकर"></t></td><td class="r">102</td><td class="r">100</td><td class="r">202</td></tr>
+        <tr class="hl"><td><strong><t data-en="Cleanliness (conservancy) tax" data-mr="स्वच्छता (साफसफाई) कर"></t></strong><br><span class="small"><t data-en="Your society scored 92% (target 85%), so half of this tax is waived." data-mr="सोसायटीचे गुण ९२% (लक्ष्य ८५%), म्हणून या कराची निम्मी रक्कम माफ."></t></span></td><td class="r">101</td><td class="r">101</td><td class="r">202</td></tr>
+        <tr class="hl"><td><strong><t data-en="Waste credit" data-mr="कचरा सवलत"></t></strong></td><td class="r"></td><td class="r">−101</td><td class="r">−101</td></tr>
+        <tr class="total"><td><t data-en="Total to pay" data-mr="भरायची एकूण रक्कम"></t></td><td class="r">4,666</td><td class="r"><s style="color:var(--muted);font-weight:400">4,643</s> 4,542</td><td class="r"><s style="color:var(--muted);font-weight:400">₹9,309</s> ₹9,208</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <div class="grid g2">
+      <div>
+        <h2><t data-en="Your tax over 5 years" data-mr="५ वर्षांतील तुमचा कर"></t></h2>
+        <div class="hist">
+          <div class="col"><div class="stack"><div class="s1" style="height:74px"></div></div><span class="small">22–23</span></div>
+          <div class="col"><div class="stack"><div class="s1" style="height:78px"></div></div><span class="small">23–24</span></div>
+          <div class="col"><div class="stack"><div class="s1" style="height:82px"></div></div><span class="small">24–25</span></div>
+          <div class="col"><div class="stack"><div class="s1" style="height:84px"></div><div class="s2" style="height:4px"></div></div><span class="small">25–26</span></div>
+          <div class="col"><div class="stack"><div class="s1" style="height:86px"></div><div class="s2" style="height:6px"></div></div><span class="small">26–27</span></div>
+        </div>
+        <p class="small"><t data-en="Grey: property tax paid. Blue: waste credit taken off your bill (starts 2025–26)." data-mr="राखाडी: भरलेला मालमत्ता कर. निळा: सोसायटीने मिळवलेली कचरा सवलत (२०२५–२६ पासून)."></t></p>
+      </div>
+      <div>
+        <h2><t data-en="Where your cleanliness tax went" data-mr="तुमचा स्वच्छता कर कुठे गेला"></t></h2>
+        <table>
+          <tr><td><t data-en="Door-to-door collection" data-mr="घरोघरी कचरा संकलन"></t></td><td class="r">45%</td></tr>
+          <tr><td><t data-en="Transport to plants" data-mr="प्रकल्पापर्यंत वाहतूक"></t></td><td class="r">25%</td></tr>
+          <tr><td><t data-en="Processing (compost, biogas, recycling)" data-mr="प्रक्रिया (खत, बायोगॅस, पुनर्वापर)"></t></td><td class="r">20%</td></tr>
+          <tr><td><t data-en="Street sweeping and public bins" data-mr="रस्ते झाडणे व सार्वजनिक कचराकुंड्या"></t></td><td class="r">10%</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2><t data-en="How the waste credit works" data-mr="कचरा सवलत कशी मिळते"></t></h2>
+    <div class="steps">
+      <div><t data-en="Every pickup day, the SWaCH picker records whether your society’s waste was segregated." data-mr="प्रत्येक संकलनाच्या दिवशी SWaCH कचरावेचक तुमच्या सोसायटीचा कचरा वर्गीकृत होता का याची नोंद करतात."></t></div>
+      <div><t data-en="Every month, you get the society’s score on WhatsApp. Mixed bags are returned with the reason." data-mr="दर महिन्याला सोसायटीचे गुण WhatsApp वर मिळतात. मिसळलेल्या पिशव्या कारणासह परत दिल्या जातात."></t></div>
+      <div><t data-en="If the yearly score is 85% or more, half the cleanliness tax is taken off every flat’s next bill." data-mr="वार्षिक गुण ८५% किंवा जास्त असल्यास, प्रत्येक सदनिकेच्या पुढील देयकातून स्वच्छता कराची निम्मी रक्कम वजा होते."></t></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wa">
+      <div class="qr" role="img" aria-label="QR code placeholder"></div>
+      <div>
+        <h2 style="margin-bottom:6px"><t data-en="PMC on WhatsApp: 90000 00000 (example)" data-mr="WhatsApp वर पुणे मनपा: ९०००० ०००००  (उदाहरण)"></t></h2>
+        <p class="small" style="margin:0 0 8px"><t data-en="Scan to register your flat with your property ID. Add your family, tenant and house help so they get pickup alerts too." data-mr="मालमत्ता क्रमांकाने तुमची सदनिका नोंदवण्यासाठी स्कॅन करा. कुटुंब, भाडेकरू व घरकामगारांना जोडा, म्हणजे त्यांनाही संकलनाच्या सूचना मिळतील."></t></p>
+        <div class="menu">
+          <span><t data-en="Pay tax" data-mr="कर भरा"></t></span>
+          <span><t data-en="Pickup alerts" data-mr="संकलन सूचना"></t></span>
+          <span><t data-en="Which bin?" data-mr="कोणत्या डब्यात?"></t></span>
+          <span><t data-en="Report a missed pickup" data-mr="चुकलेले संकलन कळवा"></t></span>
+          <span><t data-en="Report dumping or a full bin" data-mr="कचरा टाकणे / भरलेला डबा कळवा"></t></span>
+          <span><t data-en="Monthly score" data-mr="मासिक गुण"></t></span>
+          <span><t data-en="Change language" data-mr="भाषा बदला"></t></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <t data-en="Pay online at the PMC property-tax portal, on WhatsApp, by UPI (Google Pay, PhonePe, Paytm, BHIM), or at any ward office (Mon–Sat, 10 am–5 pm). Download this bill in English, मराठी or हिंदी from the WhatsApp menu." data-mr="पुणे मनपाच्या मालमत्ता कर संकेतस्थळावर, WhatsApp वर, UPI (Google Pay, PhonePe, Paytm, BHIM) द्वारे किंवा कोणत्याही प्रभाग कार्यालयात (सोम–शनि, सकाळी १० ते सायं. ५) कर भरा. हे देयक WhatsApp मेनूमधून English, मराठी किंवा हिंदी मध्ये डाउनलोड करा."></t>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var KEY='billLang';
+  function render(mode){
+    document.querySelectorAll('t').forEach(function(el){
+      var en=el.getAttribute('data-en'), mr=el.getAttribute('data-mr');
+      if(mode==='en') el.textContent=en;
+      else if(mode==='mr') el.textContent=mr;
+      else { el.innerHTML=''; el.appendChild(document.createTextNode(en)); var s=document.createElement('span'); s.className='mr'; s.textContent=mr; el.appendChild(s); }
+    });
+    document.documentElement.lang = mode==='mr' ? 'mr' : 'en';
+    document.querySelectorAll('.toolbar button[data-mode]').forEach(function(b){b.setAttribute('aria-pressed', String(b.dataset.mode===mode));});
+    try{localStorage.setItem(KEY,mode);}catch(e){}
+  }
+  var start='both'; try{start=localStorage.getItem(KEY)||'both';}catch(e){}
+  document.querySelectorAll('.toolbar button[data-mode]').forEach(function(b){b.addEventListener('click',function(){render(b.dataset.mode);});});
+  render(start);
+})();
+</script>
+</body>
+</html>

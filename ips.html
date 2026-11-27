@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certain, Fair Enforcement</title>
+<link rel="stylesheet" href="media/fonts/jost.css">
+<style>
+/* Plain briefing deck: white pages, one ink colour, police indigo as the accent. 8 pages; the problem is spoken, not shown. */
+:root { --bg: #FFFFFF; --ink: #1F1A24; --soft: #5A5360; --rule: #E3DED6; --accent: #3F4C9E; --accent-soft: #E8EAF6; --citizen: #D9694C; --citizen-soft: #FBE6E0; --civic: #2C9A90; --civic-soft: #DDF1EE; --wet: #4D8A2C; --wet-soft: #E4F1DA; --warn: #B93A2B; --font: 'Jost', 'Segoe UI', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #2A2530; overflow: hidden; font-family: var(--font); color: var(--ink); }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; background: var(--bg); }
+.pg { position: absolute; inset: 0; padding: 56px 110px 64px; display: none; flex-direction: column; justify-content: center; }
+.pg.on { display: flex; }
+.kicker { font-size: 20px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); display: flex; gap: 14px; align-items: center; }
+.kicker .made { color: var(--soft); border: 1.5px solid var(--rule); border-radius: 6px; padding: 3px 10px; letter-spacing: .12em; font-size: 15px; }
+h1 { font-size: 52px; line-height: 1.1; font-weight: 600; margin: 12px 0 0; max-width: 1700px; text-wrap: balance; }
+.one { font-size: 27px; color: var(--soft); margin-top: 12px; line-height: 1.35; max-width: 1500px; }
+.ic { width: 34px; height: 34px; flex: none; }
+.body { margin-top: 46px; }
+.row { display: flex; gap: 40px; }
+.ib { width: 62px; height: 62px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; flex: none; }
+.ib .ic { width: 36px; height: 36px; }
+.ib.cit { background: var(--citizen-soft); color: var(--citizen); }
+.ib.wet { background: var(--wet-soft); color: var(--wet); }
+.pn { position: absolute; right: 40px; bottom: 24px; font-size: 18px; color: var(--soft); letter-spacing: .1em; }
+.note { margin-top: 40px; font-size: 24px; color: var(--soft); display: flex; gap: 14px; align-items: center; }
+.note b { color: var(--ink); font-weight: 600; }
+
+/* page 2: the connected system */
+.sys { display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr 70px 1.15fr; align-items: center; }
+.node { border: 2.5px solid var(--accent); border-radius: 18px; padding: 26px 24px; text-align: center; background: #fff; }
+.node .ib { margin: 0 auto 14px; width: 76px; height: 76px; border-radius: 50%; }
+.node .ib .ic { width: 42px; height: 42px; }
+.node b { display: block; font-size: 28px; line-height: 1.2; font-weight: 600; }
+.node span { display: block; font-size: 20px; color: var(--soft); margin-top: 6px; line-height: 1.3; }
+.node .sysname { display: inline-block; margin-top: 12px; font-size: 14px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 3px 8px; }
+.node.hub { border-color: var(--ink); background: #FFF8E6; }
+.arrow { height: 3px; background: var(--ink); position: relative; margin: 0 8px; }
+.arrow::after { content: ''; position: absolute; right: -2px; top: -7px; border: 8px solid transparent; border-left: 12px solid var(--ink); border-right: 0; }
+.outs { display: grid; gap: 14px; }
+.out { display: flex; gap: 14px; align-items: center; border: 2.5px solid var(--citizen); border-radius: 14px; padding: 14px 18px; font-size: 24px; font-weight: 600; }
+.out .ib { width: 52px; height: 52px; }
+.out .ib .ic { width: 30px; height: 30px; }
+.out small { display: block; font-size: 17px; font-weight: 400; color: var(--soft); }
+.under { display: grid; grid-template-columns: 1fr 70px 1fr 70px 1fr 70px 1.15fr; margin-top: 18px; font-size: 18px; color: var(--soft); text-align: center; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; }
+
+/* page 3: body cams */
+.feat { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 34px; }
+.ft { display: flex; gap: 16px; align-items: flex-start; font-size: 24px; line-height: 1.3; }
+.ft b { display: block; font-weight: 600; }
+.ft span { color: var(--soft); font-size: 20px; }
+.zones { display: grid; grid-template-columns: 1fr 1fr; border-radius: 14px; overflow: hidden; border: 2px solid var(--ink); height: 210px; }
+.zones div { position: relative; padding: 14px 18px; font-size: 20px; font-weight: 600; }
+.zones .z3 { background: var(--accent-soft); border-right: 3px dashed var(--ink); }
+.zones .z4 { background: #F4F2EF; color: var(--soft); }
+.zones .cam { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); text-align: center; font-size: 19px; white-space: nowrap; }
+.zones .cam .ic { width: 54px; height: 54px; display: block; margin: 0 auto 6px; }
+.nums { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.num { border: 2px solid var(--rule); border-radius: 14px; padding: 18px 22px; }
+.num .v { font-size: 48px; font-weight: 500; line-height: 1; }
+.num .l { font-size: 19px; color: var(--soft); margin-top: 8px; line-height: 1.3; }
+.num.hl { border-color: var(--accent); background: var(--accent-soft); }
+.hc { border-left: 5px solid var(--accent); background: #F6F7FC; padding: 14px 18px; font-size: 21px; line-height: 1.35; }
+.hc b { font-weight: 600; }
+
+/* page 4: score */
+.meter .bar { display: grid; grid-template-columns: 200fr 150fr 150fr 100fr; height: 86px; border-radius: 14px; overflow: hidden; border: 2.5px solid var(--ink); }
+.meter .bar div { display: grid; place-items: center; font-size: 27px; font-weight: 600; line-height: 1.1; text-align: center; }
+.meter .bar div small { display: block; font-size: 17px; font-weight: 500; }
+.meter .ticks { position: relative; height: 30px; font-size: 20px; color: var(--soft); margin-top: 8px; }
+.meter .ticks span { position: absolute; transform: translateX(-50%); }
+.rules3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+.rc { border: 2px solid var(--rule); border-radius: 14px; padding: 22px 24px; font-size: 22px; line-height: 1.35; color: var(--soft); }
+.rc .big { font-size: 46px; font-weight: 600; line-height: 1; margin-bottom: 8px; }
+.rc b { display: block; color: var(--ink); font-size: 25px; font-weight: 600; margin-bottom: 4px; }
+.effects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 24px; }
+.ef { display: flex; gap: 16px; align-items: center; background: #FAF8F5; border-radius: 14px; padding: 18px 22px; font-size: 22px; }
+.ef b { font-weight: 600; display: block; font-size: 24px; }
+.ef span { color: var(--soft); }
+
+/* live frames */
+.frame { min-width: 0; border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
+.frame .bar { height: 38px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 2px solid var(--ink); font-size: 15px; color: var(--soft); background: #F4F2EF; }
+.frame .bar i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; }
+.frame .bar span { margin-left: 8px; }
+.frame .bar .live { margin-left: auto; color: var(--warn); font-weight: 600; letter-spacing: .1em; font-size: 13px; }
+.frame .vp { flex: 1; position: relative; overflow: hidden; }
+.frame iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+.frame.max { position: absolute !important; inset: 16px !important; width: auto !important; height: auto !important; z-index: 50; box-shadow: 0 0 0 4000px rgba(31,26,36,.55); }
+.fs { margin-left: 14px; border: 1.5px solid var(--ink); background: #fff; border-radius: 6px; font: 600 13px var(--font); letter-spacing: .06em; padding: 3px 10px; cursor: pointer; color: var(--ink); }
+.fs:hover { background: var(--accent-soft); }
+.side { display: grid; gap: 24px; align-content: center; }
+.rl { display: flex; gap: 18px; align-items: flex-start; font-size: 26px; line-height: 1.3; }
+.rl .n { width: 46px; height: 46px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 21px; font-weight: 600; display: grid; place-items: center; flex: none; }
+.rl b { display: block; font-weight: 600; }
+.rl span { color: var(--soft); font-size: 22px; }
+
+/* page 7: waste, two prongs */
+.prong { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.prong h2 { margin: 0; font-size: 30px; font-weight: 600; display: flex; gap: 14px; align-items: center; }
+.prong h2 .n { width: 44px; height: 44px; border-radius: 50%; background: var(--wet); color: #fff; font-size: 21px; display: grid; place-items: center; flex: none; }
+.pts { display: grid; gap: 10px; font-size: 21px; line-height: 1.3; }
+.pts div { display: flex; gap: 12px; align-items: flex-start; }
+.pts .ic { width: 26px; height: 26px; color: var(--wet); margin-top: 1px; }
+
+.ask { counter-reset: q; display: grid; gap: 26px; margin-top: 20px; }
+.ask div { counter-increment: q; font-size: 32px; line-height: 1.3; padding-left: 74px; position: relative; }
+.ask div::before { content: counter(q); position: absolute; left: 0; top: -2px; width: 50px; height: 50px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 24px; font-weight: 600; }
+ul.ck { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; font-size: 30px; line-height: 1.3; align-content: start; }
+ul.ck li { display: flex; gap: 18px; align-items: flex-start; }
+ul.ck li .ic { color: var(--accent); width: 38px; height: 38px; }
+.part { font-size: 17px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--soft); }
+</style>
+</head>
+<body>
+<div id="sprite" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"></div>
+<div id="stage">
+
+<!-- 1 · title (the problem is spoken here) -->
+<section class="pg">
+  <div class="kicker">Civic behaviour in Pune · student proposal · draft for your feedback</div>
+  <h1 style="font-size:86px;max-width:1400px;margin-top:20px">Making citizens and the state accountable to each other</h1>
+  <div class="one" style="font-size:34px;margin-top:24px">Our research on civic behaviour, and the solutions we built for traffic and household waste</div>
+  <div class="note" style="margin-top:70px"><b>Group 34</b> · Interdisciplinary Major Project, 2026</div>
+</section>
+
+<!-- 2 · the connected system -->
+<section class="pg">
+  <div class="kicker">The idea on the road</div>
+  <h1>We connect the e-challan, the licence and insurance into one system, and add body cams so enforcement is fair</h1>
+  <div class="sys body">
+    <div class="node"><div class="ib"><svg class="ic"><use href="#bodycam"/></svg></div><b>Body cams + junction cameras</b><span>Every violation recorded</span><div class="sysname">Enforcement</div></div>
+    <div class="arrow"></div>
+    <div class="node"><div class="ib"><svg class="ic"><use href="#bill"/></svg></div><b>E-challan</b><span>Owner names the actual driver within 15 days</span><div class="sysname">eChallan</div></div>
+    <div class="arrow"></div>
+    <div class="node hub"><div class="ib" style="background:#FBEBC8;color:#A26F12"><svg class="ic"><use href="#score"/></svg></div><b>Driving Score</b><span>One score per licence, 300–900</span><div class="sysname" style="color:#A26F12;background:#FBEBC8">Licence · SARATHI</div></div>
+    <div class="arrow"></div>
+    <div class="outs">
+      <div class="out"><div class="ib cit"><svg class="ic"><use href="#shield"/></svg></div><div>Insurance premium<small>cheaper for safe drivers</small></div></div>
+      <div class="out"><div class="ib cit"><svg class="ic"><use href="#idcard"/></svg></div><div>Licence renewal<small>easier or harder by score</small></div></div>
+      <div class="out"><div class="ib cit"><svg class="ic"><use href="#fuel"/></svg></div><div>Fuel cashback<small>a weekly reward</small></div></div>
+    </div>
+  </div>
+  <div class="under"><div>Fair enforcement</div><div></div><div>Right person</div><div></div><div>One record</div><div></div><div>A consequence they feel</div></div>
+</section>
+
+<!-- 3 · body cams: SOP key features -->
+<section class="pg">
+  <div class="kicker">Body cams <span class="made">Key features of our draft SOP</span></div>
+  <h1>Every stop on camera, inside the existing chain of command</h1>
+  <div class="row body" style="gap:60px;align-items:center">
+    <div class="feat" style="flex:1.3">
+      <div class="ft"><div class="ib"><svg class="ic"><use href="#check"/></svg></div><div><b>Only an officer on camera can challan</b><span>Protects honest officers; every challan stands up</span></div></div>
+      <div class="ft"><div class="ib"><svg class="ic"><use href="#geofence"/></svg></div><div><b>Numbered by duty zone</b><span>Works only inside its zone; can't be used off duty</span></div></div>
+      <div class="ft"><div class="ib"><svg class="ic"><use href="#chat"/></svg></div><div><b>Notice at every stop</b><span>"This interaction is being recorded."</span></div></div>
+      <div class="ft"><div class="ib"><svg class="ic"><use href="#lock"/></svg></div><div><b>Pauses need a reason code</b><span>Officers can't edit or delete footage</span></div></div>
+      <div class="ft"><div class="ib"><svg class="ic"><use href="#data"/></svg></div><div><b>Every view is logged</b><span>Courts get footage with a Sec 63 BSA certificate</span></div></div>
+      <div class="ft"><div class="ib"><svg class="ic"><use href="#people"/></svg></div><div><b>No new posts</b><span>Supervisors review AI flags + a ~10% sample</span></div></div>
+    </div>
+    <div style="flex:1;display:grid;gap:16px">
+      <div class="zones"><div class="z3">ZONE 3<div class="cam"><svg class="ic"><use href="#bodycam"/></svg>Z3-07 · recording</div></div><div class="z4">ZONE 4<div class="cam"><svg class="ic" style="color:#A39BA6"><use href="#lock"/></svg>Z3-07 · locked</div></div></div>
+      <div class="nums">
+        <div class="num hl"><div class="v">₹41 lakh</div><div class="l">Pilot: 3 zones, 42 cameras, 6 months</div></div>
+        <div class="num"><div class="v">₹3.46 cr</div><div class="l">City-wide, year 1 (447 cameras)</div></div>
+      </div>
+      <div class="hc"><b>Delhi High Court, 7 Oct 2026:</b> no body cam SOP exists yet; the Centre is to decide on one within six months.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · the Driving Score -->
+<section class="pg">
+  <div class="kicker">Driving Score</div>
+  <h1>One score on every licence, like a credit score for driving</h1>
+  <div class="body">
+    <div class="meter">
+      <div class="bar"><div style="background:#EBA393">Red<small>licence suspended</small></div><div style="background:#F3D57E">Yellow<small>warning</small></div><div style="background:#A2CF8F">Green<small>safe</small></div><div style="background:#E8C55C">Gold<small>very safe</small></div></div>
+      <div class="ticks"><span style="left:0;transform:none">300</span><span style="left:33.3%">500</span><span style="left:58.3%">650</span><span style="left:83.3%">800</span><span style="right:0;left:auto;transform:none">900</span></div>
+    </div>
+    <div class="rules3">
+      <div class="rc"><div class="big" style="color:var(--warn)">−60</div><b>Challans pull it down</b>A red light costs 60 points, drunk driving 250, only once the challan is confirmed.</div>
+      <div class="rc"><div class="big" style="color:#2E7D4F">+10</div><b>Clean months bring it back</b>Every month without a challan adds 10, so a mistake can be recovered.</div>
+      <div class="rc"><div class="big">&lt; 500</div><b>Red means suspension</b>The licence returns after a short module or test, at 500.</div>
+    </div>
+    <div class="effects">
+      <div class="ef"><div class="ib cit"><svg class="ic"><use href="#shield"/></svg></div><div><b>Insurance</b><span>Gold −20% · Red +50%</span></div></div>
+      <div class="ef"><div class="ib cit"><svg class="ic"><use href="#idcard"/></svg></div><div><b>Licence renewal</b><span>Gold one click · Red road test</span></div></div>
+      <div class="ef"><div class="ib cit"><svg class="ic"><use href="#fuel"/></svg></div><div><b>Fuel</b><span>Gold ₹2 per litre back</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · portal -->
+<section class="pg">
+  <div class="kicker">What the rider sees <span class="made">Parivahan portal prototype</span></div>
+  <h1>The score, the challan and the next step, in one place</h1>
+  <div class="row body" style="gap:40px;height:720px">
+    <div class="side" style="width:340px;flex:none">
+      <div class="rl"><div class="n">1</div><div><b>Demo login</b><span>Shalini Joshi</span></div></div>
+      <div class="rl"><div class="n">2</div><div><b>Challans &amp; Score</b><span>Why the score moved</span></div></div>
+      <div class="rl"><div class="n">3</div><div><b>A challan</b><span>Pay, name the driver, appeal</span></div></div>
+      <div class="rl"><div class="n">4</div><div><b>Learn</b><span>How to avoid it next time</span></div></div>
+    </div>
+    <div class="frame" style="flex:1"><div class="bar"><i></i><i></i><i></i><span>Parivahan Portal · prototype</span><span class="live">LIVE</span><button class="fs" type="button">⛶ Full screen</button></div>
+      <div class="vp"><iframe data-src="prototypes/parivahan/index.html#home" title="Parivahan Portal prototype" data-w="1440"></iframe></div></div>
+  </div>
+</section>
+
+<!-- 6 · insurance (one A4 page fits the frame) -->
+<section class="pg">
+  <div class="kicker">Where the score is felt <span class="made">Insurance bill prototype</span></div>
+  <div class="row" style="gap:50px;align-items:center">
+    <div style="width:470px;flex:none">
+      <h1 style="font-size:46px">The same policy, priced by the driver's score</h1>
+      <div class="side" style="margin-top:44px">
+        <div class="rl"><div class="n" style="background:#C99A1F">G</div><div><b>Gold</b><span>Own damage −20%</span></div></div>
+        <div class="rl"><div class="n" style="background:#5E9E4A">G</div><div><b>Green</b><span>Standard price</span></div></div>
+        <div class="rl"><div class="n" style="background:#D7A92A">Y</div><div><b>Yellow</b><span>+25%</span></div></div>
+        <div class="rl"><div class="n" style="background:var(--warn)">R</div><div><b>Red</b><span>+50%</span></div></div>
+      </div>
+      <div class="one" style="font-size:22px;margin-top:30px">Switch zones at the top of the bill.</div>
+    </div>
+    <div class="frame" style="flex:1;height:930px"><div class="bar"><i></i><i></i><i></i><span>Insurance bill · prototype</span><span class="live">LIVE</span><button class="fs" type="button">⛶ Full screen</button></div>
+      <div class="vp"><iframe data-src="prototypes/insurance-bill.html" title="Insurance bill prototype" data-w="820"></iframe></div></div>
+  </div>
+</section>
+
+<!-- 7 · household waste: two prongs -->
+<section class="pg">
+  <div class="kicker">The same idea for household waste <span class="made">Two prongs</span></div>
+  <h1>Residents get a reliable service, and both sides' performance shows on the tax bill</h1>
+  <div class="row body" style="gap:44px">
+    <div class="prong">
+      <h2><span class="n">1</span>Knowing when the picker comes</h2>
+      <div class="pts">
+        <div><svg class="ic"><use href="#pin"/></svg>GPS on the SWaCH cart sends a WhatsApp alert ~10 minutes before it arrives</div>
+        <div><svg class="ic"><use href="#check"/></svg>At the gate the picker presses ✓ sorted, ↩ bag returned or ✕ not handed over</div>
+        <div><svg class="ic"><use href="#ticket"/></svg>Missed pickups become tickets routed to whoever is responsible</div>
+      </div>
+      <div class="frame" style="height:470px"><div class="bar"><i></i><i></i><i></i><span>PMC WhatsApp bot · prototype</span><span class="live">LIVE</span><button class="fs" type="button">⛶ Full screen</button></div>
+        <div class="vp"><iframe data-src="prototypes/pmc-whatsapp-bot-prototype.html" title="WhatsApp bot prototype" data-w="1450"></iframe></div></div>
+    </div>
+    <div class="prong">
+      <h2><span class="n">2</span>Linking it to the property-tax bill</h2>
+      <div class="pts">
+        <div><svg class="ic"><use href="#score"/></svg>The picker's daily presses build each society's monthly segregation score</div>
+        <div><svg class="ic"><use href="#rupee"/></svg>Score 85%+ for the year: half the cleanliness tax off every flat's bill</div>
+        <div><svg class="ic"><use href="#building"/></svg>PMC prints its own record on the same bill: pickups on time, complaints closed</div>
+      </div>
+      <div class="frame" style="height:470px"><div class="bar"><i></i><i></i><i></i><span>Property-tax bill · redesign</span><span class="live">LIVE</span><button class="fs" type="button">⛶ Full screen</button></div>
+        <div class="vp"><iframe data-src="prototypes/pmc-property-tax-bill-redesign.html" title="Property-tax bill prototype" data-w="1000"></iframe></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · pilot + ask -->
+<section class="pg">
+  <div class="kicker">Next</div>
+  <h1>A 6-month pilot: three traffic zones and one ward</h1>
+  <div class="row body" style="gap:90px">
+    <ul class="ck" style="flex:1">
+      <li><svg class="ic"><use href="#bodycam"/></svg><span>42 zone-numbered body cams under the draft SOP</span></li>
+      <li><svg class="ic"><use href="#score"/></svg><span>A shadow Driving Score: visible, no consequences yet</span></li>
+      <li><svg class="ic"><use href="#recycle"/></svg><span>Waste: one Baner ward, ~20 societies, a mock credit on the bill</span></li>
+    </ul>
+    <div style="flex:1.1">
+      <div class="part">Your view on three things</div>
+      <div class="ask">
+        <div>Is the SOP workable in the current structure?</div>
+        <div>Where would officers push back?</div>
+        <div>What would a pilot need to be approved?</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pn" id="pn"></div>
+</div>
+<script>
+// → / Space / click: next page. ←: back. F: full screen. Prototypes load when their page opens.
+const pages = [...document.querySelectorAll('.pg')]; let i = 0;
+function fitFrames(p) { p.querySelectorAll('iframe[data-src]').forEach(f => { if (!f.src) f.src = f.dataset.src; const vp = f.parentElement, w = +f.dataset.w, s = vp.clientWidth / w; f.style.width = w + 'px'; f.style.height = (vp.clientHeight / s) + 'px'; f.style.transform = `scale(${s})`; }); }
+function show(n) { document.querySelectorAll('.frame.max').forEach(f => { f.classList.remove('max'); f.querySelector('.fs').textContent = '⛶ Full screen'; }); i = Math.max(0, Math.min(pages.length - 1, n)); pages.forEach((p, k) => p.classList.toggle('on', k === i)); fitFrames(pages[i]); document.getElementById('pn').textContent = `${i + 1} / ${pages.length}`; history.replaceState(null, '', '#' + (i + 1)); }
+addEventListener('keydown', e => { if (['ArrowRight', 'PageDown', ' ', 'Enter', 'ArrowDown'].includes(e.key)) { e.preventDefault(); show(i + 1); } else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); } else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); } });
+document.getElementById('stage').addEventListener('click', e => { if (!e.target.closest('a, .frame')) show(i + 1); });
+function toggleMax(f, on) { f.classList.toggle('max', on); f.querySelector('.fs').textContent = f.classList.contains('max') ? '✕ Close' : '⛶ Full screen'; fitFrames(pages[i]); }
+document.querySelectorAll('.frame .fs').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toggleMax(b.closest('.frame')); }));
+addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.frame.max').forEach(f => toggleMax(f, false)); else if (e.key === 'p' || e.key === 'P') { const f = pages[i].querySelector('.frame'); if (f) toggleMax(f); } }, true);
+// after using a prototype, give the keyboard back to the deck once the pointer leaves it
+setInterval(() => { const a = document.activeElement; if (a && a.tagName === 'IFRAME' && !document.querySelector('.frame:hover')) { a.blur(); window.focus(); } }, 700);
+function fit() { const s = Math.min(innerWidth / 1920, innerHeight / 1080); document.getElementById('stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+fetch('media/icons.svg').then(r => r.text()).then(t => { document.getElementById('sprite').innerHTML = t; }).catch(() => {});
+show((+location.hash.slice(1) || 1) - 1);
+</script>
+</body>
+</html>

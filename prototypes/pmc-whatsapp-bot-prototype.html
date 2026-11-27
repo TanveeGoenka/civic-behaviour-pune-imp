@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMC WhatsApp Bot Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* WhatsApp dark tokens (reverse-engineered from Android, 2025 design) */
+  --wa-bg:#0b141a; --wa-header:#111b21; --wa-in:#202c33; --wa-out:#144d37;
+  --wa-text:#e9edef; --wa-sub:#8696a0; --wa-time:rgba(233,237,239,.6);
+  --wa-green:#21c063; --wa-blue-tick:#53bdeb; --wa-verified:#1da1f2;
+  --wa-chip:#182229; --wa-input:#202c33; --wa-divider:rgba(233,237,239,.10);
+  --wa-sheet:#1f2c34; --wa-field:#2a3942;
+  /* prototype shell */
+  --shell-bg:#eef1f5; --shell-card:#ffffff; --shell-ink:#1e2329; --shell-muted:#5e6672; --shell-line:#dfe3ea;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--shell-bg);color:var(--shell-ink);font:14px/1.45 Roboto,"Noto Sans Devanagari",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:300px 410px minmax(300px,1fr);gap:20px;max-width:1280px;margin:0 auto;padding:20px;align-items:start}
+.panel{background:var(--shell-card);border:1px solid var(--shell-line);border-radius:14px;padding:16px}
+.panel h2{margin:0 0 4px;font-size:15px}
+.panel p.hint{margin:0 0 12px;color:var(--shell-muted);font-size:12.5px}
+.persona{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.persona button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--shell-line);background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;font:inherit}
+.persona button[aria-pressed="true"]{border-color:var(--shell-ink);box-shadow:0 0 0 1px var(--shell-ink)}
+.persona .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.persona small{display:block;color:var(--shell-muted);font-size:11.5px}
+.persona .badge{margin-left:auto;background:#21c063;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;display:none}
+.events{display:flex;flex-direction:column;gap:6px}
+.events button{border:1px solid var(--shell-line);background:#f8f9fb;border-radius:8px;padding:8px 10px;text-align:left;font:inherit;font-size:13px;cursor:pointer}
+.events button:hover{background:#eef2f6}
+.events button small{display:block;color:var(--shell-muted);font-size:11.5px}
+.events .sep{font-size:11px;font-weight:700;color:var(--shell-muted);letter-spacing:.06em;margin:8px 0 2px}
+.reset{margin-top:12px;width:100%;border:0;background:var(--shell-ink);color:#fff;border-radius:8px;padding:9px;font:inherit;cursor:pointer}
+.log{max-height:calc(100vh - 160px);overflow:auto;font-size:12.5px}
+.log .e{border-bottom:1px solid var(--shell-line);padding:7px 0;display:grid;grid-template-columns:auto 1fr;gap:8px}
+.log .tag{font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px;height:fit-content;white-space:nowrap}
+.tag.webhook{background:#e7f0ff;color:#2453a6}.tag.db{background:#efe9ff;color:#5b3fd9}.tag.tpl{background:#fff1db;color:#8a5300}
+.tag.free{background:#e3f5ea;color:#1f6b43}.tag.ai{background:#fde7ef;color:#a3215a}.tag.route{background:#e9eef6;color:#2d3b57}.tag.gps{background:#e0f4f7;color:#0d6470}
+.cost{display:flex;justify-content:space-between;align-items:center;background:#f8f9fb;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12.5px}
+.cost b{font-size:15px}
+
+/* ---------- phone ---------- */
+.phone{width:410px;height:820px;background:#000;border-radius:38px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.25);position:sticky;top:20px}
+.screen{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:var(--wa-bg);display:flex;flex-direction:column;color:var(--wa-text);font-family:Roboto,"Noto Sans Devanagari",sans-serif}
+.status{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:12px;color:var(--wa-text);background:var(--wa-header)}
+.wa-head{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--wa-header)}
+.wa-head .back{font-size:22px;color:var(--wa-text);width:24px}
+.logo{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#7a1f2b;font-weight:700;font-size:12px;flex:none}
+.wa-head .name{font-size:16.5px;font-weight:500;display:flex;align-items:center;gap:5px}
+.verified{width:16px;height:16px;border-radius:50%;background:var(--wa-verified);display:inline-grid;place-items:center;font-size:10px;color:#fff}
+.wa-head .sub{font-size:12px;color:var(--wa-sub)}
+.wa-head .menu{margin-left:auto;font-size:20px;color:var(--wa-text);padding:0 4px}
+.chat{flex:1;overflow-y:auto;padding:10px 10px 6px;background-color:var(--wa-bg);
+  background-image:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1px),radial-gradient(rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:22px 22px,34px 34px;background-position:0 0,11px 17px}
+.day{align-self:center;margin:8px auto;background:var(--wa-chip);color:var(--wa-sub);font-size:12px;padding:4px 10px;border-radius:8px;width:fit-content}
+.enc{margin:6px auto 10px;background:#182229;color:#d1a54a;font-size:11.5px;padding:6px 10px;border-radius:8px;max-width:85%;text-align:center}
+.row{display:flex;margin:3px 0}
+.row.out{justify-content:flex-end}
+.bubble{max-width:82%;background:var(--wa-in);border-radius:10px;padding:6px 8px 4px;position:relative;font-size:14.6px;line-height:1.38;box-shadow:0 1px .5px rgba(0,0,0,.13);overflow:hidden}
+.row.out .bubble{background:var(--wa-out)}
+.row.in .bubble.first{border-top-left-radius:2px}
+.row.out .bubble.first{border-top-right-radius:2px}
+.bubble .txt{white-space:pre-wrap;word-wrap:break-word;padding-right:4px}
+.bubble .txt b{font-weight:700}
+.bubble .hdr{font-weight:700;margin-bottom:2px}
+.bubble .ftr{color:var(--wa-sub);font-size:12.5px;margin-top:4px}
+.meta{float:right;margin:6px 0 -2px 10px;font-size:11px;color:var(--wa-time);display:flex;gap:3px;align-items:center}
+.tick{color:var(--wa-blue-tick);font-size:12px;letter-spacing:-3px;margin-right:2px}
+.btns{margin:4px -8px -4px;border-top:1px solid var(--wa-divider)}
+.btns button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:none;border:0;border-top:1px solid var(--wa-divider);color:var(--wa-green);font:500 15px Roboto,"Noto Sans Devanagari",sans-serif;padding:11px 8px;cursor:pointer}
+.btns button:first-child{border-top:0}
+.btns button:disabled{color:#5a6a72;cursor:default}
+.ico{font-size:15px}
+.img{margin:-2px -4px 4px;border-radius:7px;height:170px;display:grid;place-items:center;font-size:72px}
+.loc{margin:-2px -4px 4px;border-radius:7px;height:130px;background:linear-gradient(135deg,#2d4a3a,#1f3640);position:relative;overflow:hidden}
+.loc::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(35deg,rgba(255,255,255,.07) 0 2px,transparent 2px 26px),repeating-linear-gradient(-55deg,rgba(255,255,255,.07) 0 2px,transparent 2px 34px)}
+.loc span{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:30px}
+.order .ono{font-size:12.5px;letter-spacing:.18em;color:var(--wa-sub);padding:6px 0 8px;border-bottom:1px dashed var(--wa-divider)}
+.order .line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--wa-divider)}
+.order .tot{display:flex;justify-content:space-between;padding:8px 0;font-size:16px}
+.doc{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.18);border-radius:7px;padding:10px;margin:-2px -4px 4px}
+.doc .pdf{background:#e53935;color:#fff;font-size:10px;font-weight:700;border-radius:3px;padding:5px 4px}
+.card{background:#fff;color:#1e2329;border-radius:7px;margin:-2px -4px 6px;padding:12px;font-size:13px}
+.card .big{font-size:34px;font-weight:700;color:#1f6f8b;line-height:1}
+.card .bars{display:flex;align-items:flex-end;gap:5px;height:56px;margin:8px 0 2px}
+.card .bars i{flex:1;background:#1f6f8b;border-radius:3px 3px 0 0}
+.card .bars i.l{background:#c9d6de}
+.card .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.card .grid div{background:#f3f5f8;border-radius:6px;padding:6px 8px}
+.card .grid b{display:block;font-size:15px}
+.bin{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-weight:700;font-size:13px;color:#fff;margin:2px 0 6px}
+.bin.wet{background:#2b8a3e}.bin.dry{background:#1971c2}.bin.san{background:#c92a2a}.bin.haz{background:#343a40;border:1px solid #868e96}
+.typing{display:none}
+.composer{display:flex;align-items:center;gap:6px;padding:6px 8px 10px;background:transparent}
+.composer .box{flex:1;display:flex;align-items:center;gap:8px;background:var(--wa-input);border-radius:24px;padding:8px 12px}
+.composer input{flex:1;background:none;border:0;outline:none;color:var(--wa-text);font:15px Roboto,"Noto Sans Devanagari",sans-serif}
+.composer input::placeholder{color:var(--wa-sub)}
+.composer .i{color:var(--wa-sub);font-size:18px;cursor:pointer;background:none;border:0;padding:0}
+.send{width:46px;height:46px;border-radius:50%;background:var(--wa-green);border:0;color:#0b141a;font-size:18px;cursor:pointer;flex:none}
+/* sheets */
+.sheet-wrap{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:5}
+.sheet-wrap.on{display:flex}
+.sheet{width:100%;max-height:88%;overflow:auto;background:var(--wa-sheet);border-radius:16px 16px 0 0;padding:6px 0 14px}
+.sheet.full{max-height:100%;height:100%;border-radius:0}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:#3b4a54;margin:6px auto 10px}
+.sheet h3{margin:0 18px 10px;font-size:17px;font-weight:500}
+.sheet .sec{color:var(--wa-green);font-size:13px;font-weight:500;margin:12px 18px 4px}
+.opt{display:flex;align-items:center;gap:14px;padding:11px 18px;cursor:pointer}
+.opt:hover{background:rgba(255,255,255,.04)}
+.opt .t{flex:1}.opt .t small{display:block;color:var(--wa-sub);font-size:12.5px}
+.radio{width:20px;height:20px;border-radius:50%;border:2px solid #8696a0;flex:none}
+.opt.sel .radio{border-color:var(--wa-green);box-shadow:inset 0 0 0 4px var(--wa-sheet);background:var(--wa-green)}
+.sheet .go{display:block;margin:14px 18px 0;width:calc(100% - 36px);background:var(--wa-green);color:#0b141a;border:0;border-radius:24px;padding:12px;font:500 15px Roboto,sans-serif;cursor:pointer}
+.sheet .go:disabled{opacity:.4}
+.flowbar{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--wa-divider)}
+.flowbar .x{font-size:20px;cursor:pointer}
+.flowbar .ttl{font-size:17px;font-weight:500}
+.flowbody{padding:16px 18px}
+.flowbody label{display:block;color:var(--wa-sub);font-size:12.5px;margin:14px 0 4px}
+.flowbody input,.flowbody select{width:100%;background:var(--wa-field);border:0;border-bottom:2px solid #3b4a54;color:var(--wa-text);font:15px Roboto,sans-serif;padding:10px;border-radius:6px 6px 0 0;outline:none}
+.flowbody input:focus,.flowbody select:focus{border-bottom-color:var(--wa-green)}
+.seg{display:flex;background:var(--wa-field);border-radius:20px;padding:3px;margin-top:4px}
+.seg button{flex:1;border:0;background:none;color:var(--wa-sub);padding:8px;border-radius:18px;font:500 13.5px Roboto,sans-serif;cursor:pointer}
+.seg button.on{background:#3b4a54;color:var(--wa-text)}
+.flowbody .note{color:var(--wa-sub);font-size:12.5px;margin-top:14px}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:0 6px}
+.gallery button{height:110px;border:0;border-radius:4px;font-size:44px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.gallery small{font-size:11px;opacity:.85;margin-top:2px}
+.web{display:flex;flex-direction:column;height:100%;background:#fff;color:#1e2329}
+.web .bar{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f1f3f4;border-bottom:1px solid #ddd;font-size:13px}
+.web .bar .x{font-size:18px;cursor:pointer}
+.web .url{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#555}
+.web .content{flex:1;overflow:auto;padding:14px}
+.web iframe{flex:1;border:0;width:100%}
+.web h4{margin:0 0 4px;font-size:16px}
+.web .k{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.web .k div{background:#f3f5f8;border-radius:8px;padding:8px}
+.web .k b{display:block;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+.cal span{height:26px;border-radius:5px;display:grid;place-items:center;font-size:11px;color:#fff}
+.cal .ok{background:#2b8a3e}.cal .ret{background:#e8590c}.cal .miss{background:#868e96}.cal .na{background:#e9ecef;color:#868e96}
+.web table{width:100%;border-collapse:collapse;font-size:12.5px}.web td{border-bottom:1px solid #eee;padding:6px 2px}
+/* Lata: cart tag + basic phone (no smartphone) */
+.screen.device .wa-head,.screen.device .composer{display:none}
+.screen.device .chat{background:#e9ecef;color:#1e2329;padding:14px}
+.dev{background:#2f3a44;color:#fff;border-radius:18px;padding:16px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.dev .top{display:flex;justify-content:space-between;font-size:12px;opacity:.85}
+.dev .lcd{background:#9fb59a;color:#1d2a1b;font-family:"Courier New",monospace;font-size:14px;border-radius:6px;padding:10px;margin:12px 0;min-height:58px;white-space:pre-wrap}
+.dev .keys{display:grid;grid-template-columns:1fr;gap:10px}
+.dev .key{display:flex;align-items:center;gap:12px;border:0;border-radius:14px;padding:14px;font:600 15px Roboto,"Noto Sans Devanagari",sans-serif;cursor:pointer;color:#1e2329;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.dev .key:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.dev .key:disabled{opacity:.35;cursor:default}
+.dev .key .sym{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#fff;flex:none}
+.dev .key small{display:block;font-weight:400;font-size:12px;opacity:.8}
+.dev .k1{background:#d8f5a2}.dev .k2{background:#ffe066}.dev .k3{background:#dee2e6}
+.dev .led{display:inline-block;width:9px;height:9px;border-radius:50%;background:#51cf66;margin-right:5px;box-shadow:0 0 6px #51cf66}
+.sms{margin-top:16px;background:#fff;border-radius:14px;padding:12px}
+.sms h4{margin:0 0 8px;font-size:13px;color:#5e6672}
+.sms .m{background:#f1f3f5;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px;white-space:pre-wrap}
+.sms .m small{display:block;color:#868e96;font-size:11px;margin-top:3px}
+@media (max-width:1100px){.app{grid-template-columns:1fr;justify-items:center}.panel{width:100%;max-width:520px}.phone{position:relative;top:0}}
+@media (max-width:440px){.phone{width:100%;border-radius:0;padding:0;height:88vh}.screen{border-radius:0}}
+.panel>summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:none}
+.panel>summary::-webkit-details-marker{display:none}
+@media (max-width:1100px){
+ .app{padding:10px;gap:10px}
+ .panel>summary{display:flex;justify-content:space-between;align-items:center}
+ .panel>summary::after{content:"▾";transition:transform .2s}
+ .panel[open]>summary::after{transform:rotate(180deg)}
+ .panel[open]>summary{margin-bottom:10px}
+ .hide-sm{display:none}
+ #pCtrl{order:-1}
+ .log{max-height:50vh}
+}
+#pLog>summary{display:flex!important;gap:8px;align-items:center;justify-content:flex-start;padding:4px 0;color:#1f6f8b}
+#pLog .pl{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e7f1f5;font-weight:700}
+#pLog[open] .pl{transform:rotate(45deg)}
+#pLog .hide-sm{display:none}
+#pLog:not([open]){align-self:start}
+</style>
+</head>
+<body><div style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#111827;color:#fff;padding:8px 12px;font:12px/1.4 Arial,sans-serif;text-align:center">Student design prototype (IMP 2026, Group 34). Not an official Government of India, Parivahan or PMC service. All data is dummy.</div>
+<div class="app">
+  <!-- LEFT: controls -->
+  <details class="panel" id="pCtrl" open><summary>Whose phone & system events</summary>
+    <h2 class="hide-sm">Whose phone?</h2>
+    <p class="hint">Each person has their own chat with the same PMC number. Events below reach the right people automatically.</p>
+    <div class="persona" id="personas"></div>
+    <h2>System events</h2>
+    <p class="hint">These are things the backend does by itself (GPS, the picker’s tap, the 1st of the month). Click in order for the full story.</p>
+    <div class="events">
+      <div class="sep">MORNING PICKUP</div>
+      <button data-ev="route">1 · Picker starts her route</button>
+      <button data-ev="near">2 · Cart enters the zone before the society</button>
+      <button data-ev="arrive">3 · Lata reaches the society gate</button>
+      <div class="sep">WHEN THINGS GO WRONG</div>
+      <button data-ev="delay">Feeder truck breaks down</button>
+      <button data-ev="resolve">Ward resolves open tickets</button>
+      <div class="sep">LATER</div>
+      <button data-ev="drive">E-waste drive reminder</button>
+      <button data-ev="monthly">1st of the month: score card</button>
+      <button data-ev="bill">April: tax bill is ready</button>
+      <button data-ev="quarter">Every quarter: credit nudge</button>
+    </div>
+    <button class="reset" id="reset">Reset prototype</button>
+  </details>
+
+  <!-- CENTER: phone -->
+  <div class="phone">
+    <div class="screen" id="screen">
+      <div class="status"><span id="clock">8:20</span><span>▲ ◼ 86%</span></div>
+      <div class="wa-head">
+        <span class="back">←</span>
+        <div class="logo">PMC</div>
+        <div>
+          <div class="name">PMC Swachh Pune <span class="verified">✓</span></div>
+          <div class="sub" id="sub">Official business account</div>
+        </div>
+        <span class="menu">⋮</span>
+      </div>
+      <div class="chat" id="chat"></div>
+      <div class="composer">
+        <div class="box">
+          <button class="i" title="Emoji">☺</button>
+          <input id="input" placeholder="Message" autocomplete="off">
+          <button class="i" id="clip" title="Attach">📎</button>
+          <button class="i" id="cam" title="Camera">📷</button>
+        </div>
+        <button class="send" id="send" title="Send">➤</button>
+      </div>
+      <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: backend log -->
+  <details class="panel" id="pLog"><summary><span class="pl">＋</span> Behind the scenes &amp; cost <span id="costSm"></span></summary>
+    <h2 class="hide-sm">Behind the scenes</h2>
+    <p class="hint">What the server does for each message, and what it costs. Costs are estimates (Meta’s India rates, Claude Haiku 5.5); check current rate cards.</p>
+    <div class="cost"><span>Running cost of this demo</span><b id="cost">₹0.00</b></div>
+    <div class="log" id="log"></div>
+  </details>
+</div>
+
+<script>
+/* =========================================================
+   DATA (all example data – no real people or numbers)
+   ========================================================= */
+const SOCIETY = {name:'Green Meadows CHS', area:'Baner', ward:'Aundh–Baner', flats:280, code:'GM-0231'};
+const FLAT = {id:'PTN 00-000-0000', text:'Flat 1104, B-Wing, Green Meadows CHS, Baner'};
+const RATE = {utility:0.115, marketing:0.86}; // ₹ per template message (approx.)
+const PERSONAS = {
+  meera:{name:'Meera', role:'Resident · owner, Flat 1104', color:'#ffd43b', ink:'#1e2329', lang:'en'},
+  raju:{name:'Raju', role:'Society housekeeping', color:'#a5d8ff', ink:'#1e2329', lang:'en'},
+  lata:{name:'Lata', role:'SWaCH picker · cart tag + basic phone (SMS)', color:'#ffc078', ink:'#1e2329', lang:'mr'}
+};
+// "Which bin?" lookup – in production ~300 items × 3 languages, kept in the database
+const ITEMS = [
+ [['banana','peel','fruit','vegetable','sabzi','bhaji','food','leftover','rice','roti','chapati','tea','coffee','egg','shell','bone','meat','fish','flower','garland','leaves','kela'],'wet','Food and garden waste.','अन्न व बागेतील कचरा.'],
+ [['coconut shell'],'dry','Dry, or give to the picker if clean.','सुका कचरा.'],
+ [['paper','newspaper','cardboard','carton','box','magazine','book'],'dry','Keep it dry. Flatten boxes. Newspapers can go to the raddiwala.','कोरडे ठेवा. खोकी सपाट करा.'],
+ [['plastic','bottle','milk','pouch','packet','chips','wrapper','bag','container','tetra','foil','can','tin','glass','jar','thermocol','cloth','shoe','rubber','toothbrush'],'dry','Rinse food off first. Wrap broken glass in paper and write “glass”.','आधी अन्न धुऊन काढा.'],
+ [['diaper','pad','sanitary','napkin','tampon','bandage','condom','mask','cotton','tissue'],'san','Wrap in newspaper and mark it with a red dot.','वर्तमानपत्रात गुंडाळून लाल ठिपका करा.'],
+ [['battery','batteries','cell','bulb','cfl','tube','tubelight','medicine','tablet','syringe','paint','chemical','thermometer','charger','phone','mobile','cable','wire','earphone'],'haz','Do not put it in any bin. Keep it aside for the e-waste or hazardous collection.','कोणत्याही डब्यात टाकू नका. ई-कचरा संकलनासाठी बाजूला ठेवा.']
+];
+const BIN = {wet:['wet','🟢 WET bin','🟢 ओला कचरा'],dry:['dry','🔵 DRY bin','🔵 सुका कचरा'],san:['san','🔴 SANITARY (marked bag)','🔴 सॅनिटरी (खूण केलेली पिशवी)'],haz:['haz','⚫ HAZARDOUS / E-WASTE','⚫ घातक / ई-कचरा']};
+const PHOTOS = {
+ pizza:{e:'🍕',bg:'#8d5a2b',label:'Pizza box'}, banana:{e:'🍌',bg:'#6b7a2b',label:'Banana peel'}, battery:{e:'🔋',bg:'#3a4a5c',label:'Batteries'},
+ bottle:{e:'🧴',bg:'#2b5a7a',label:'Shampoo bottle'}, bulb:{e:'💡',bg:'#5a4a2b',label:'CFL bulb'}, box:{e:'📦',bg:'#7a5a3a',label:'Cardboard'},
+ binfull:{e:'🗑️',bg:'#4a5a3a',label:'Full public bin'}, dump:{e:'🛍️',bg:'#5a3a4a',label:'Dumped bags'}, fire:{e:'🔥',bg:'#7a3a2b',label:'Burning waste'},
+ bag:{e:'🛍️',bg:'#3a5a5a',label:'Mixed bag'}
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let S;
+function fresh(){
+  return {
+    persona:'meera', clock:8*60+20, cost:0, ticket:20430,
+    chats:{meera:[],raju:[],lata:[]}, unread:{meera:0,raju:0,lata:0},
+    step:{meera:'new',raju:'idle',lata:'idle'},
+    lang:{meera:'en',raju:'en',lata:'mr'},
+    reg:false, role:null, alertMode:'changes',
+    household:[{n:'Meera',r:'Owner (you)'}],
+    tickets:[], delay:false, collected:null, returned:0,
+    tmp:{}, dev:{atGate:false,count:0,display:'मार्ग सुरू नाही\nRoute not started',sms:[],timer:null}
+  };
+}
+const $=s=>document.querySelector(s);
+const L=(p,en,mr)=> (S.lang[p]==='mr' && mr) ? mr : en;
+function tstr(m){let h=Math.floor(m/60),mm=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+':'+String(mm).padStart(2,'0')+' '+ap}
+function tick(n=1){S.clock+=n;$('#clock').textContent=tstr(S.clock).replace(/ (am|pm)/,'')}
+
+/* =========================================================
+   LOG + COST
+   ========================================================= */
+function log(tag,text,cost=0){
+  S.cost+=cost;$('#cost').textContent='₹'+S.cost.toFixed(2);$('#costSm').textContent='· ₹'+S.cost.toFixed(2);
+  const d=document.createElement('div');d.className='e';
+  const labels={webhook:'WEBHOOK',db:'DATABASE',tpl:'TEMPLATE',free:'FREE REPLY',ai:'VISION AI',route:'ROUTING',gps:'GPS'};
+  d.innerHTML=`<span class="tag ${tag}">${labels[tag]}</span><span>${text}${cost?` <b>(₹${cost.toFixed(3)})</b>`:''}</span>`;
+  $('#log').prepend(d);
+}
+
+/* =========================================================
+   MESSAGES
+   ========================================================= */
+// msg: {from, kind, text, hdr, ftr, buttons:[{id,label,icon}], list:{label,title,sections}, cta:{label,url}, flow:{label,id}, img, loc, order, doc, card, t, used}
+function push(p,msg){
+  msg.t=tstr(S.clock);S.chats[p].push(msg);
+  if(p!==S.persona){S.unread[p]++;renderPersonas();}
+  if(p===S.persona)render();
+}
+function userSays(p,text,extra={}){push(p,Object.assign({from:'me',text},extra));log('webhook',`Message from ${PERSONAS[p].name}: “${(text||extra.kind||'').toString().slice(0,60)}”`);}
+// bot reply inside the 24-hour window = free service message
+function bot(p,msg,delay=700){
+  return new Promise(res=>{
+    if(p===S.persona){$('#sub').textContent='typing…';}
+    setTimeout(()=>{tick();push(p,Object.assign({from:'bot'},msg));if(p===S.persona)$('#sub').textContent='Official business account';res();},delay);
+  });
+}
+// business-initiated template (charged)
+function template(p,msg,name,cat='utility'){
+  tick();push(p,Object.assign({from:'bot'},msg));
+  log('tpl',`Template “${name}” (${cat}) → ${PERSONAS[p].name}`,RATE[cat]);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmt(s){return esc(s).replace(/\*(.+?)\*/g,'<b>$1</b>').replace(/~(.+?)~/g,'<s>$1</s>')}
+function render(){
+  $('#screen').classList.toggle('device',S.persona==='lata');
+  if(S.persona==='lata'){renderDevice();return;}
+  const c=$('#chat');c.innerHTML='';
+  c.insertAdjacentHTML('beforeend','<div class="day">Today</div><div class="enc">🔒 This business uses a secure service from Meta to manage this chat. Tap to learn more.</div>');
+  let prev=null;
+  S.chats[S.persona].forEach((m,i)=>{
+    const out=m.from==='me';const first=!prev||prev.from!==m.from;prev=m;
+    const row=document.createElement('div');row.className='row '+(out?'out':'in');
+    let h='';
+    if(m.img){const ph=PHOTOS[m.img];h+=`<div class="img" style="background:${ph.bg}">${ph.e}</div>`}
+    if(m.loc){h+=`<div class="loc"><span>📍</span></div>`}
+    if(m.card){h+=m.card}
+    if(m.doc){h+=`<div class="doc"><span class="pdf">PDF</span><div><div>${esc(m.doc)}</div><div class="ftr">1 page · 84 kB</div></div></div>`}
+    if(m.order){const o=m.order;h+=`<div class="order"><div class="ono">ORDER #${o.no}</div><div class="line"><div>${esc(o.item)}<div class="ftr">${esc(o.sub)}</div></div></div><div class="tot"><span>Total</span><b>₹${o.amt}</b></div></div>`}
+    if(m.hdr)h+=`<div class="hdr">${fmt(m.hdr)}</div>`;
+    if(m.text)h+=`<span class="txt">${fmt(m.text)}</span>`;
+    if(m.ftr)h+=`<div class="ftr">${fmt(m.ftr)}</div>`;
+    h+=`<span class="meta">${m.t}${out?'<span class="tick">✓✓</span>':''}</span><div style="clear:both"></div>`;
+    const btns=[];
+    (m.buttons||[]).forEach(b=>btns.push(`<button data-i="${i}" data-b="${b.id}" ${m.used?'disabled':''}>${b.icon?'<span class="ico">'+b.icon+'</span>':''}${esc(b.label)}</button>`));
+    if(m.list)btns.push(`<button data-i="${i}" data-list="1"><span class="ico">☰</span>${esc(m.list.label)}</button>`);
+    if(m.cta)btns.push(`<button data-i="${i}" data-cta="1"><span class="ico">↗</span>${esc(m.cta.label)}</button>`);
+    if(m.flow)btns.push(`<button data-i="${i}" data-flow="${m.flow.id}" ${m.used?'disabled':''}>${esc(m.flow.label)}</button>`);
+    if(m.order&&!m.order.done)btns.push(`<button data-i="${i}" data-b="paydetails">View details</button><button data-i="${i}" data-pay="1">Review and pay</button>`);
+    if(btns.length)h+=`<div class="btns">${btns.join('')}</div>`;
+    row.innerHTML=`<div class="bubble ${first?'first':''}">${h}</div>`;
+    c.appendChild(row);
+  });
+  c.scrollTop=c.scrollHeight;
+  $('#clock').textContent=tstr(S.clock).replace(/ (am|pm)/,'');
+}
+function renderPersonas(){
+  const w=$('#personas');w.innerHTML='';
+  Object.entries(PERSONAS).forEach(([k,p])=>{
+    const b=document.createElement('button');b.setAttribute('aria-pressed',String(k===S.persona));
+    b.innerHTML=`<span class="av" style="background:${p.color};color:${p.ink}">${p.name[0]}</span><span>${p.name}<small>${p.role}</small></span><span class="badge" style="display:${S.unread[k]?'inline':'none'}">${S.unread[k]}</span>`;
+    b.onclick=()=>{S.persona=k;S.unread[k]=0;renderPersonas();render();closeSheet();};
+    w.appendChild(b);
+  });
+}
+
+/* =========================================================
+   CLICK HANDLING
+   ========================================================= */
+$('#chat').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const p=S.persona;const m=S.chats[p][+b.dataset.i];
+  if(b.dataset.list){openList(p,m);return}
+  if(b.dataset.cta){openWeb(m.cta.url);return}
+  if(b.dataset.flow){openFlow(p,b.dataset.flow,m);return}
+  if(b.dataset.pay){openPay(p,m);return}
+  if(b.dataset.b){
+    if(m.used)return;
+    const btn=(m.buttons||[]).find(x=>x.id===b.dataset.b);
+    if(b.dataset.b!=='paydetails'){m.used=true;userSays(p,btn?btn.label:'View details');}
+    handle(p,b.dataset.b);
+  }
+});
+function sendText(){const v=$('#input').value.trim();if(!v)return;$('#input').value='';userSays(S.persona,v);handleText(S.persona,v);}
+$('#send').onclick=sendText;$('#input').addEventListener('keydown',e=>{if(e.key==='Enter')sendText()});
+$('#cam').onclick=()=>openGallery(S.persona,S.step[S.persona]==='photo-problem'?'problem':(S.persona==='raju'&&S.step.raju==='r_photo'?'lata':'bin'));
+$('#clip').onclick=$('#cam').onclick;
+
+/* =========================================================
+   SHEETS: list, flow, gallery, pay, web
+   ========================================================= */
+function openSheet(html,full=false){const s=$('#sheet');s.className='sheet'+(full?' full':'');s.innerHTML=html;$('#sheetWrap').classList.add('on')}
+function closeSheet(){$('#sheetWrap').classList.remove('on')}
+$('#sheetWrap').addEventListener('click',e=>{if(e.target.id==='sheetWrap')closeSheet()});
+
+function openList(p,m){
+  let sel=null;
+  const h=`<div class="grab"></div><h3>${esc(m.list.title)}</h3>`+m.list.sections.map(s=>`<div class="sec">${esc(s.title)}</div>`+s.rows.map(r=>`<div class="opt" data-id="${r.id}"><div class="t">${esc(r.title)}${r.desc?`<small>${esc(r.desc)}</small>`:''}</div><span class="radio"></span></div>`).join('')).join('')+`<button class="go" id="lgo" disabled>${L(p,'Send','पाठवा')}</button>`;
+  openSheet(h);
+  $('#sheet').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{$('#sheet').querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');sel=o.dataset.id;$('#lgo').disabled=false;});
+  $('#lgo').onclick=()=>{const row=m.list.sections.flatMap(s=>s.rows).find(r=>r.id===sel);closeSheet();userSays(p,row.title);handle(p,sel);};
+}
+function openGallery(p,set){
+  const keys=set==='problem'?['binfull','dump','fire']:set==='lata'?['bag']:['pizza','banana','battery','bottle','bulb','box'];
+  openSheet(`<div class="grab"></div><h3>${L(p,'Gallery','गॅलरी')}</h3><div class="gallery">`+keys.map(k=>`<button data-k="${k}" style="background:${PHOTOS[k].bg}">${PHOTOS[k].e}<small>${PHOTOS[k].label}</small></button>`).join('')+`</div><p style="color:var(--wa-sub);font-size:12px;margin:10px 18px 0">Prototype: pick a sample photo.</p>`);
+  $('#sheet').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{closeSheet();push(p,{from:'me',img:b.dataset.k,text:''});log('webhook',`Image received from ${PERSONAS[p].name} (media id → downloaded via Graph API)`);handlePhoto(p,b.dataset.k);});
+}
+function openFlow(p,id,m){
+  if(id==='register'){
+    let mode='ptn';
+    const draw=()=>openSheet(`<div class="flowbar"><span class="x" id="fx">✕</span><span class="ttl">Register your home</span></div><div class="flowbody">
+      <label>How do you want to find your home?</label>
+      <div class="seg"><button class="${mode==='ptn'?'on':''}" data-m="ptn">Property ID</button><button class="${mode==='soc'?'on':''}" data-m="soc">Society & flat</button></div>
+      ${mode==='ptn'?`<label>Property ID (on your tax bill)</label><input id="f1" value="PTN 00-000-0000"><div class="note">Find it at the top of your property-tax bill, next to “Property ID”.</div>`:
+      `<label>Area</label><select><option>Baner</option><option>Aundh</option></select><label>Society</label><select><option>Green Meadows CHS</option><option>Silver Oak CHS</option></select><label>Wing</label><select><option>B</option><option>A</option></select><label>Flat number</label><input value="1104">`}
+      <button class="go" id="fgo">Find my home</button></div>`,true);
+    const bind=()=>{$('#fx').onclick=closeSheet;$('#sheet').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw();bind();});
+      $('#fgo').onclick=()=>{closeSheet();m.used=true;push(p,{from:'me',text:'✅ Form submitted'});log('webhook','WhatsApp Flow response received (encrypted form data)');lookupHome(p);};};
+    draw();bind();
+  }
+  if(id==='addperson'){
+    openSheet(`<div class="flowbar"><span class="x" id="fx">✕</span><span class="ttl">Add a person</span></div><div class="flowbody">
+      <label>Name</label><input id="an" value="Sunita">
+      <label>WhatsApp number</label><input id="ap" value="+91 90000 00012">
+      <label>Who are they?</label><select id="ar"><option>House help</option><option>Family member</option><option>Tenant</option></select>
+      <div class="note">They will get a message asking them to say YES before they receive anything.</div>
+      <button class="go" id="fgo">Send invite</button></div>`,true);
+    $('#fx').onclick=closeSheet;
+    $('#fgo').onclick=()=>{const n=$('#an').value||'Sunita',r=$('#ar').value;closeSheet();m.used=true;push(p,{from:'me',text:'✅ Form submitted'});log('webhook','WhatsApp Flow response: add person');addPerson(p,n,r);};
+  }
+}
+function openPay(p,m){
+  openSheet(`<div class="grab"></div><h3>Pay ₹${m.order.amt}</h3><div class="sec">Pay with UPI</div>
+   <div class="opt sel"><div class="t">Google Pay<small>Linked bank account ••21</small></div><span class="radio"></span></div>
+   <div class="opt"><div class="t">PhonePe</div><span class="radio"></span></div>
+   <div class="opt"><div class="t">BHIM</div><span class="radio"></span></div>
+   <button class="go" id="pgo">Continue</button><p style="color:var(--wa-sub);font-size:12px;margin:10px 18px 0">Prototype only. No real payment.</p>`);
+  $('#pgo').onclick=()=>{closeSheet();m.order.done=true;render();log('route','Payment confirmed by payment gateway → PMC tax system updated');payDone(p,m);};
+}
+function openWeb(url){
+  let body='';
+  if(url.includes('bill')){body=`<iframe src="pmc-property-tax-bill-redesign.html" title="Tax bill"></iframe>`}
+  else{
+    const days=Array.from({length:28},(_,i)=>i===9?'ret':i===16?'miss':i===21?'ret':(i%7===6?'na':'ok'));
+    body=`<div class="content"><h4>${SOCIETY.name} · October 2026</h4><div style="color:#5e6672;font-size:12.5px">Society dashboard (opens from the bot, no login: one-time secure link)</div>
+    <div class="k"><div>Score<b>94%</b></div><div>Ward rank<b>7 / 64</b></div><div>Flats registered<b>212 / 280</b></div><div>Credit status<b>On track</b></div></div>
+    <div style="font-weight:600;margin-top:6px">Pickup days</div><div class="cal">${days.map((d,i)=>`<span class="${d}">${i+1}</span>`).join('')}</div>
+    <div style="font-size:11.5px;color:#5e6672">Green: segregated · Orange: bags returned · Grey: PMC missed the pickup (doesn’t count against you) · Light: no pickup</div>
+    <div style="font-weight:600;margin:12px 0 4px">Returned bags</div>
+    <table><tr><td>10 Oct</td><td>B-Wing, floors 9–11</td><td>Food in dry bag</td></tr><tr><td>22 Oct</td><td>A-Wing, floor 3</td><td>Sanitary not marked</td></tr></table>
+    <div style="font-weight:600;margin:12px 0 4px">PMC’s side this month</div>
+    <table><tr><td>Pickups on time</td><td>96%</td></tr><tr><td>Missed by PMC</td><td>1 (backup sent)</td></tr><tr><td>Complaints resolved in 48 h</td><td>9 / 10</td></tr><tr><td>Ward waste processed</td><td>73%</td></tr></table>
+    <div style="font-weight:600;margin:12px 0 4px">For the committee</div>
+    <table><tr><td>Housekeeping numbers</td><td>2 linked</td></tr><tr><td>Holding area</td><td>Basement, near gate 2</td></tr><tr><td>Open disputes</td><td>0</td></tr></table></div>`;
+  }
+  openSheet(`<div class="web"><div class="bar"><span class="x" id="wx">✕</span><span class="url">🔒 ${esc(url)}</span></div>${body}</div>`,true);
+  $('#wx').onclick=closeSheet;
+  log('route',`Opened web page in WhatsApp’s in-app browser: ${url}`);
+}
+
+/* =========================================================
+   MENUS
+   ========================================================= */
+function mainMenu(p){
+  if(p==='meera') return {label:L(p,'Main menu','मुख्य मेनू'),title:L(p,'What do you need?','काय हवे आहे?'),sections:[
+    {title:L(p,'Waste','कचरा'),rows:[{id:'m_pickup',title:L(p,'Pickup today','आजचे संकलन'),desc:L(p,'Where the picker is','कचरावेचक कुठे आहेत')},{id:'m_bin',title:L(p,'Which bin?','कोणत्या डब्यात?'),desc:L(p,'Type or send a photo','लिहा किंवा फोटो पाठवा')},{id:'m_missed',title:L(p,'Report missed pickup','चुकलेले संकलन कळवा')},{id:'m_problem',title:L(p,'Report a problem nearby','जवळची समस्या कळवा'),desc:L(p,'Full bin, dumping, burning','भरलेला डबा, कचरा टाकणे, जाळणे')},{id:'m_score',title:L(p,'Society score','सोसायटीचे गुण')},{id:'m_drives',title:L(p,'Collection drives','संकलन मोहिमा'),desc:L(p,'E-waste, bulky items','ई-कचरा, मोठ्या वस्तू')}]},
+    {title:L(p,'Home & tax','घर व कर'),rows:[{id:'m_tax',title:L(p,'Pay property tax','मालमत्ता कर भरा')},{id:'m_house',title:L(p,'My household','माझे घर'),desc:L(p,'Who gets updates','कोणाला सूचना मिळतात')}]},
+    {title:L(p,'Settings','सेटिंग्ज'),rows:[{id:'m_alerts',title:L(p,'Alert settings','सूचना सेटिंग्ज')},{id:'m_lang',title:L(p,'Language','भाषा')}]}]};
+  if(p==='raju') return {label:'Main menu',title:'What do you need?',sections:[
+    {title:'Society',rows:[{id:'m_pickup',title:'Pickup today'},{id:'m_missed',title:'Report missed pickup'},{id:'m_score',title:'Society score'},{id:'m_hold',title:'Returned bags: what to do'}]},
+    {title:'Settings',rows:[{id:'m_lang',title:'Language'}]}]};
+  return {label:'मुख्य मेनू',title:'काय हवे आहे?',sections:[
+    {title:'कामाचे',rows:[{id:'l_route',title:'आजचा मार्ग',desc:'Today’s route'},{id:'l_problem',title:'समस्या कळवा',desc:'Truck didn’t come, cart broken'}]},
+    {title:'सेटिंग्ज',rows:[{id:'m_lang',title:'भाषा / Language'}]}]};
+}
+function showMenu(p,text){return bot(p,{text:text||L(p,'Anything else?','आणखी काही?'),list:mainMenu(p)},600);}
+
+/* =========================================================
+   CONVERSATION LOGIC
+   ========================================================= */
+async function handle(p,id){
+  log('db',`Load session for ${PERSONAS[p].name} (step: ${S.step[p]})`);
+  switch(id){
+    // ---- onboarding ----
+    case 'lang_en': S.lang[p]='en'; return afterLang(p);
+    case 'lang_mr': S.lang[p]='mr'; return afterLang(p);
+    case 'lang_hi': S.lang[p]='en'; await bot(p,{text:'हिंदी is planned. This prototype continues in English.'}); return afterLang(p);
+    case 'home_yes': return askRole(p);
+    case 'home_no': return bot(p,{text:L(p,'No problem. Let’s find it another way.','काही हरकत नाही. दुसऱ्या प्रकारे शोधूया.'),flow:{label:L(p,'Register my home','माझे घर नोंदवा'),id:'register'}});
+    case 'role_owner': S.role='owner';log('db','Phone number matches the mobile on the property record → verified owner');
+      await bot(p,{text:L(p,'✅ Your number matches the property record. You are the *verified owner* of this home.','✅ तुमचा क्रमांक मालमत्ता नोंदीशी जुळतो. तुम्ही या घराचे *पडताळलेले मालक* आहात.')});
+      return askPeople(p);
+    case 'role_tenant': S.role='tenant';
+      await bot(p,{text:L(p,'We have asked the owner (+91 98•••• ••21) to approve you. If they don’t reply in 2 days, your society secretary can approve instead.','आम्ही मालकांना (+91 98•••• ••21) मंजुरीसाठी विचारले आहे. २ दिवसांत उत्तर न आल्यास सोसायटीचे सचिव मंजुरी देऊ शकतात.')});
+      log('tpl','Template “approve_member” → owner of Flat 1104',RATE.utility);
+      await bot(p,{text:L(p,'✅ The owner approved. You are linked as a *tenant*.','✅ मालकांनी मंजुरी दिली. तुम्ही *भाडेकरू* म्हणून जोडले गेले आहात.')},1800);
+      return askPeople(p);
+    case 'role_family': S.role='family';
+      await bot(p,{text:L(p,'We have asked the owner to confirm. (Prototype: confirmed.) ✅ You are linked as *family*.','मालकांना पुष्टी करण्यास सांगितले आहे. ✅ तुम्ही *कुटुंब सदस्य* म्हणून जोडले गेले आहात.')},1200);
+      return askPeople(p);
+    case 'people_skip': return askAlerts(p);
+    case 'al_changes': S.alertMode='changes'; log('db','Alert preference saved: only changes');
+      if(S.step[p]==='onboard') return finishOnboard(p);
+      await bot(p,{text:L(p,'Done. You’ll only hear from us when pickup is late, missed or changed.','ठीक आहे. संकलन उशिरा, चुकले किंवा बदलले तरच तुम्हाला कळवू.')}); return showMenu(p);
+    case 'al_every': S.alertMode='every'; log('db','Alert preference saved: every pickup');
+      if(S.step[p]==='onboard') return finishOnboard(p);
+      await bot(p,{text:L(p,'Done. You’ll get a message every pickup day.','ठीक आहे. प्रत्येक संकलनाच्या दिवशी संदेश मिळेल.')}); return showMenu(p);
+    case 'al_pause': log('db','Alerts paused for 7 days'); await bot(p,{text:L(p,'Alerts paused for 7 days. Housekeeping still gets them.','७ दिवसांसाठी सूचना थांबवल्या.')}); return showMenu(p);
+
+    // ---- main menu ----
+    case 'm_pickup': return pickupStatus(p);
+    case 'm_bin': S.step[p]='bin';
+      return bot(p,{text:L(p,'Type the item (for example “milk pouch”), or send a photo.','वस्तूचे नाव लिहा (उदा. “दूध पिशवी”), किंवा फोटो पाठवा.'),buttons:[{id:'bin_photo',label:L(p,'Send a photo','फोटो पाठवा'),icon:'📷'},{id:'bin_common',label:L(p,'Common mistakes','सामान्य चुका')}]});
+    case 'bin_photo': openGallery(p,'bin'); return;
+    case 'bin_common': return bot(p,{text:L(p,'*Common mistakes across Pune*\n1. Food left in containers in the dry bag\n2. Sanitary waste not marked\n3. Batteries in the dry bag','*पुण्यातील सामान्य चुका*\n१. सुक्या पिशवीत अन्न असलेले डबे\n२. सॅनिटरी कचऱ्यावर खूण नाही\n३. सुक्या पिशवीत बॅटऱ्या'),list:mainMenu(p)});
+    case 'g_yes': return binReply(p,'wet',L(p,'Tear off the greasy part → *wet bin*. The clean part → *dry bin*.','तेलकट भाग फाडून *ओल्या डब्यात*, स्वच्छ भाग *सुक्या डब्यात*.'));
+    case 'g_no': return binReply(p,'dry',L(p,'A clean pizza box goes in the *dry bin*. Flatten it first.','स्वच्छ पिझ्झा बॉक्स *सुक्या डब्यात*. आधी सपाट करा.'));
+    case 'm_missed': return missed(p);
+    case 'mis_yes': return missedCreate(p);
+    case 'mis_cancel': return showMenu(p);
+    case 'm_problem': S.step[p]='problem';
+      return bot(p,{text:L(p,'What is the problem?','समस्या काय आहे?'),list:{label:L(p,'Choose','निवडा'),title:L(p,'Problem type','समस्येचा प्रकार'),sections:[{title:L(p,'Public spaces','सार्वजनिक जागा'),rows:[{id:'pb_bin',title:L(p,'Overflowing public bin','भरून वाहणारा डबा')},{id:'pb_dump',title:L(p,'Garbage dumped','टाकलेला कचरा')},{id:'pb_fire',title:L(p,'Waste being burned','कचरा जाळणे')},{id:'pb_other',title:L(p,'Something else','इतर')}]}]}});
+    case 'pb_bin': case 'pb_dump': case 'pb_fire': case 'pb_other':
+      S.tmp.problem=id; S.step[p]='photo-problem';
+      return bot(p,{text:L(p,'Please send a photo of the problem.','कृपया समस्येचा फोटो पाठवा.'),buttons:[{id:'pb_photo',label:L(p,'Send a photo','फोटो पाठवा'),icon:'📷'},{id:'pb_nophoto',label:L(p,'No photo','फोटो नाही')}]});
+    case 'pb_photo': openGallery(p,'problem'); return;
+    case 'pb_nophoto': return askLocation(p);
+    case 'pb_loc': push(p,{from:'me',loc:true,text:'Baner Road, near Sakal Nagar bus stop'});log('webhook','Location message: lat/long received');return problemCreate(p);
+    case 'm_score': return scoreCard(p,false);
+    case 'sc_mistakes': return handle(p,'bin_common');
+    case 'm_drives':
+      return bot(p,{text:L(p,'*Upcoming drives in Aundh–Baner*\n♻️ E-waste: Sat 7 Nov, 9 am–1 pm, Baner ward office\n🛋️ Bulky items (WeCollect): Sun 15 Nov, book a slot\n🌼 Festival flowers: collected with wet waste during festivals','*औंध–बाणेर मधील मोहिमा*\n♻️ ई-कचरा: शनि ७ नोव्हें, सकाळी ९–१, बाणेर प्रभाग कार्यालय\n🛋️ मोठ्या वस्तू: रवि १५ नोव्हें\n🌼 सणातील फुले: ओल्या कचऱ्यासोबत'),buttons:[{id:'dr_remind',label:L(p,'Remind me','आठवण करा')},{id:'menu',label:L(p,'Main menu','मुख्य मेनू')}]});
+    case 'dr_remind': log('db','Opt-in saved: drive reminder (sent as a utility template the day before)');
+      await bot(p,{text:L(p,'✅ We’ll remind you the day before.','✅ आदल्या दिवशी आठवण करू.')}); return showMenu(p);
+    case 'm_tax': return taxOrder(p);
+    case 'paydetails': return bot(p,{text:L(p,'*Property tax 2026–27, first half*\nFlat 1104, B-Wing, Green Meadows CHS\nGeneral tax ₹1,573 · Water ₹862 · Sewerage ₹1,217 · Education ₹507 · Road ₹304 · Fire & tree ₹102 · Cleanliness ₹101\nDue 30 June 2026','*मालमत्ता कर २०२६–२७, पहिली सहामाही*\nअंतिम तारीख ३० जून २०२६')});
+    case 'm_house': return household(p);
+    case 'hh_remove': return bot(p,{text:L(p,'Who should be removed?','कोणाला काढायचे?'),list:{label:L(p,'Choose','निवडा'),title:L(p,'Remove a person','व्यक्ती काढा'),sections:[{title:L(p,'Linked people','जोडलेले'),rows:S.household.filter(h=>!h.r.includes('you')).map((h,i)=>({id:'rm_'+i,title:h.n,desc:h.r}))}]}});
+    case 'm_alerts': return bot(p,{text:L(p,'Residents only get messages when pickup is late, missed or changed. Housekeeping and house helps get the daily alert.','संकलन उशिरा, चुकले किंवा बदलले तरच रहिवाशांना संदेश येतो.'),buttons:[{id:'al_changes',label:L(p,'Only changes','फक्त बदल')},{id:'al_every',label:L(p,'Every pickup','प्रत्येक संकलन')},{id:'al_pause',label:L(p,'Pause 7 days','७ दिवस थांबवा')}]});
+    case 'm_lang': return bot(p,{text:'Choose your language / भाषा निवडा',buttons:[{id:'lang_en2',label:'English'},{id:'lang_mr2',label:'मराठी'},{id:'lang_hi2',label:'हिंदी'}]});
+    case 'lang_en2': S.lang[p]='en'; log('db','Language saved: English'); return showMenu(p,'Language changed to English.');
+    case 'lang_mr2': S.lang[p]='mr'; log('db','Language saved: Marathi'); return showMenu(p,'भाषा मराठी केली.');
+    case 'lang_hi2': return bot(p,{text:'हिंदी is planned. This prototype supports English and मराठी.'});
+    case 'menu': return showMenu(p,L(p,'Here is the menu.','हा मेनू.'));
+    case 'fx_yes': log('db','Ticket closed as fixed (citizen confirmed)'); await bot(p,{text:L(p,'Thanks for confirming. 🙏','पुष्टीसाठी धन्यवाद. 🙏')}); return;
+    case 'fx_no': S.ticket++;log('route',`Ticket re-opened and escalated to Ward Officer (#${S.ticket})`); return bot(p,{text:L(p,`Sorry about that. We have re-opened it and sent it to the Ward Officer (#${S.ticket}).`,`क्षमस्व. तक्रार पुन्हा उघडून प्रभाग अधिकाऱ्यांकडे पाठवली (#${S.ticket}).`)});
+    // ---- housekeeping ----
+    case 'hk_ready': log('gps','Picker’s ETA unchanged'); return bot(p,{text:'👍 Thanks. Lata is on her way.'});
+    case 'hk_more': log('route','Lata notified: “Green Meadows needs 10 more minutes”',RATE.utility); return bot(p,{text:'OK. Lata has been told. She will come back to your gate by 8:55 am.'});
+    case 'm_hold': case 'hk_how': return bot(p,{text:'*Returned bags: what to do*\n1. Keep them in the holding area (basement, near gate 2).\n2. Open the bag and take out the wrong items (see the photo).\n3. Put each item in the right bin.\n4. The re-sorted bag goes with tomorrow’s pickup.\n\nThe bot tells the residents of that floor too, so you don’t need to.'});
+    case 'rr_food': case 'rr_plastic': case 'rr_san': case 'rr_other':
+      S.tmp.reason={rr_food:['Food waste mixed in the dry bag'],rr_plastic:['Plastic mixed in the wet bag'],rr_san:['Sanitary waste not marked'],rr_other:['Mixed waste']}[id];
+      S.step[p]='r_photo';log('db',`Reason added by housekeeping: ${S.tmp.reason[0]}`);
+      return bot(p,{text:'Please send a photo of one returned bag.',buttons:[{id:'rr_photo',label:'Send a photo',icon:'📷'},{id:'rr_nophoto',label:'No photo'}]});
+    case 'rr_photo': openGallery(p,'lata'); return;
+    case 'rr_nophoto': return askFloor(p);
+    case 'rf_b911': case 'rf_a13': case 'rf_unknown':{
+      const fl={rf_b911:'B-Wing, floors 9–11',rf_a13:'A-Wing, floors 1–3',rf_unknown:'not known'}[id];S.step[p]='idle';
+      log('db',`Returned bags linked to ${fl} (floor level only, never a single flat)`);
+      await bot(p,{text:`✅ Thank you, Raju. The residents ${fl==='not known'?'of the society':'of '+fl} have been told the reason.\nKeep the bags in the holding area. Re-sorted bags go with tomorrow’s pickup.`,buttons:[{id:'hk_how',label:'How to re-sort'},{id:'hk_dispute',label:'Lata was wrong'}]});
+      if(fl==='B-Wing, floors 9–11'&&S.reg)template('meera',{img:S.tmp.photo?'bag':undefined,hdr:'⚠️ Bags returned from your floor',text:`${S.returned} bag(s) from B-Wing, floors 9–11 were returned today.\nReason: *${S.tmp.reason[0]}*.\nHousekeeping will keep them aside. Please check your bins tonight.`,buttons:[{id:'m_bin',label:'Which bin?'}]},'bags_returned_floor');
+      else log('db','Meera’s floor not affected (or not registered) → no message to her');
+      return;}
+    case 'hk_dispute': S.step[p]='dispute'; return bot(p,{text:'Tell us briefly what is wrong with this decision. You can also send a photo.'});
+    // ---- picker ----
+    case 'l_route': return bot(p,{text:'*आजचा मार्ग (Today’s route)*\n१. Silver Oak CHS ✅\n२. Palm Grove CHS ✅\n३. Green Meadows CHS ⏳ पुढे\n४. Sai Heritage\n… एकूण १४ सोसायट्या\n\nकार्ट टॅग: चालू ✓ (बॅटरी ८६%)'});
+    case 'l_ok': return pickerResult(p,'ok');
+    case 'l_ret': S.step[p]='l_count'; return bot(p,{text:'किती पिशव्या परत केल्या? (How many bags?)',buttons:[{id:'l_n1',label:'१'},{id:'l_n2',label:'२'},{id:'l_n3',label:'३ किंवा जास्त'}]});
+    case 'l_none': return pickerResult(p,'none');
+    case 'l_n1': case 'l_n2': case 'l_n3': S.tmp.bags=id==='l_n1'?1:id==='l_n2'?2:3;
+      return bot(p,{text:'काय चूक होती? (What was wrong?)',list:{label:'निवडा',title:'कारण',sections:[{title:'कारण (Reason)',rows:[{id:'r_food',title:'सुक्या कचऱ्यात अन्न',desc:'Food in dry bag'},{id:'r_plastic',title:'ओल्या कचऱ्यात प्लास्टिक',desc:'Plastic in wet bag'},{id:'r_san',title:'सॅनिटरीवर खूण नाही',desc:'Sanitary not marked'},{id:'r_other',title:'इतर',desc:'Other'}]}]}});
+    case 'r_food': case 'r_plastic': case 'r_san': case 'r_other':
+      S.tmp.reason={r_food:['Food waste mixed in the dry bag','सुक्या कचऱ्यात अन्न'],r_plastic:['Plastic mixed in the wet bag','ओल्या कचऱ्यात प्लास्टिक'],r_san:['Sanitary waste not marked','सॅनिटरीवर खूण नाही'],r_other:['Mixed waste','मिश्र कचरा']}[id];
+      S.step[p]='l_photo';
+      return bot(p,{text:'एका पिशवीचा फोटो काढा. (Take a photo of one bag.)',buttons:[{id:'l_photo',label:'फोटो काढा',icon:'📷'},{id:'l_nophoto',label:'फोटो नाही'}]});
+    case 'l_photo': openGallery(p,'lata'); return;
+    case 'l_nophoto': return pickerResult(p,'ret');
+    case 'l_problem': case 'l_truck': S.ticket++;log('route',`Picker report → PMC vehicle supervisor (#${S.ticket})`);
+      return bot(p,{text:`तक्रार नोंदवली (#${S.ticket}). PMC वाहन पर्यवेक्षकांना कळवले. रहिवाशांना कारण सांगितले जाईल, तुम्हाला दोष दिला जाणार नाही.\n(Complaint #${S.ticket} sent to the PMC vehicle supervisor. Residents will be told the reason.)`});
+  }
+  if(id.startsWith('rm_')){const others=S.household.filter(h=>!h.r.includes('you'));const who=others[+id.slice(3)];S.household=S.household.filter(h=>h!==who);log('db',`Link removed: ${who.n} ↔ Flat 1104 (they stop getting messages)`);
+    await bot(p,{text:L(p,`${who.n} has been removed. They will no longer get updates for this home.`,`${who.n} यांना काढले.`)});return household(p);}
+  if(id==='hh_add'){return bot(p,{text:L(p,'Fill in their details.','त्यांची माहिती भरा.'),flow:{label:L(p,'Add a person','व्यक्ती जोडा'),id:'addperson'}});}
+  if(id==='people_add'){return bot(p,{text:L(p,'Fill in their details.','त्यांची माहिती भरा.'),flow:{label:L(p,'Add a person','व्यक्ती जोडा'),id:'addperson'}});}
+}
+
+async function handleText(p,v){
+  const t=v.toLowerCase();
+  if(p==='meera'&&S.step.meera==='new'){return welcome(p,t.includes('ptn')||t.includes('code'));}
+  if(p==='raju'&&S.step.raju==='dispute'){S.step.raju='idle';S.ticket++;log('route',`Dispute → SWaCH ward supervisor (#${S.ticket})`);return bot(p,{text:`Thanks. Dispute #${S.ticket} sent to the SWaCH ward supervisor. The score for today is on hold until they check.`});}
+  if(/^(hi|hello|menu|start|namaskar|नमस्कार|मेनू)/.test(t))return showMenu(p,L(p,'Hello! Here is the menu.','नमस्कार! हा मेनू.'));
+  if(p!=='lata'&&(S.step[p]==='bin'||ITEMS.some(it=>it[0].some(w=>t.includes(w))))){
+    const hit=ITEMS.find(it=>it[0].some(w=>t.includes(w)));
+    log('db',`“Which bin?” text lookup: ${hit?'found in item list (no AI cost)':'not found'}`);
+    if(hit)return binReply(p,hit[1],L(p,hit[2],hit[3]));
+    return bot(p,{text:L(p,'I couldn’t find that item. Send a photo, or ask your picker.','ती वस्तू सापडली नाही. फोटो पाठवा किंवा कचरावेचकांना विचारा.'),buttons:[{id:'bin_photo',label:L(p,'Send a photo','फोटो पाठवा'),icon:'📷'}]});
+  }
+  if(/(late|not come|didn.?t come|missed|nahi aa|nahi aali|आली नाही|आले नाही)/.test(t))return missed(p);
+  if(/(score|marks|गुण)/.test(t))return scoreCard(p,false);
+  if(/(tax|pay|कर)/.test(t)&&p==='meera')return taxOrder(p);
+  log('ai','Free text not matched by keywords → small language model classifies the intent (Marathi/Hinglish)',0.002);
+  return bot(p,{text:L(p,'Sorry, I didn’t understand that. Please choose from the menu.','माफ करा, समजले नाही. कृपया मेनूमधून निवडा.'),list:mainMenu(p)});
+}
+
+/* ---------- onboarding ---------- */
+async function welcome(p,withCode){
+  S.step[p]='onboard';S.tmp.code=withCode;
+  log('db','New phone number → no profile yet → start onboarding');
+  await bot(p,{text:'🙏 Welcome to *PMC Swachh Pune*.\nI can tell you when your waste will be picked up, answer “which bin?”, take complaints, and show your society’s score.\n\nChoose your language:',buttons:[{id:'lang_en',label:'English'},{id:'lang_mr',label:'मराठी'},{id:'lang_hi',label:'हिंदी'}]});
+}
+async function afterLang(p){
+  log('db',`Language saved: ${S.lang[p]==='mr'?'Marathi':'English'}`);
+  if(S.tmp.code){log('db','Bill link code → property record found (PTN 00-000-0000)');return confirmHome(p);}
+  return bot(p,{text:L(p,'Let’s link your home. It takes one minute.','चला, तुमचे घर जोडूया. एक मिनिट लागेल.'),flow:{label:L(p,'Register my home','माझे घर नोंदवा'),id:'register'}});
+}
+function lookupHome(p){log('db','Property search → 1 match → address read from PMC property database');return confirmHome(p);}
+function confirmHome(p){
+  return bot(p,{text:L(p,`We found this home:\n🏠 *${FLAT.text}*\nProperty ID: ${FLAT.id}\n\nIs this your home?`,`हे घर सापडले:\n🏠 *फ्लॅट ११०४, बी-विंग, ग्रीन मेडोज सोसायटी, बाणेर*\nमालमत्ता क्र.: ${FLAT.id}\n\nहे तुमचे घर आहे का?`),buttons:[{id:'home_yes',label:L(p,'Yes, that’s mine','हो, माझे आहे')},{id:'home_no',label:L(p,'No','नाही')}]});
+}
+function askRole(p){return bot(p,{text:L(p,'How are you connected to this home?','या घराशी तुमचे नाते काय?'),buttons:[{id:'role_owner',label:L(p,'Owner','मालक')},{id:'role_tenant',label:L(p,'Tenant','भाडेकरू')},{id:'role_family',label:L(p,'Family member','कुटुंब सदस्य')}]});}
+function askPeople(p){return bot(p,{text:L(p,'Who else should get updates for this home? For example family, a tenant, or your house help.','या घराच्या सूचना आणखी कोणाला मिळाव्यात? उदा. कुटुंब, भाडेकरू, घरकामगार.'),buttons:[{id:'people_add',label:L(p,'Add a person','व्यक्ती जोडा')},{id:'people_skip',label:L(p,'Skip for now','नंतर')}]});}
+async function addPerson(p,n,r){
+  S.household.push({n,r:r==='House help'?'House help · daily alerts':r});
+  log('db',`Link created: ${n} (${r}) ↔ Flat 1104, status: invited`);
+  log('tpl',`Template “invite_member” → ${n}: “Meera added you to Flat 1104… Reply YES to get pickup alerts”`,RATE.utility);
+  await bot(p,{text:L(p,`📨 Invite sent to *${n}* (${r}). They will start getting updates after they reply YES.`,`📨 *${n}* यांना निमंत्रण पाठवले. त्यांनी YES उत्तर दिल्यावर सूचना सुरू होतील.`)});
+  if(S.step[p]==='onboard'){await bot(p,{text:L(p,`✅ ${n} replied YES.`,`✅ ${n} यांनी YES उत्तर दिले.`)},1500);log('webhook',`${n} replied YES → consent stored with time stamp`);return askAlerts(p);}
+  return household(p);
+}
+function askAlerts(p){return bot(p,{text:L(p,'Your housekeeping staff and house help get the daily “picker is coming” alert.\nFor you, we suggest messages *only when pickup is late, missed or changed*.','हाउसकीपिंग व घरकामगारांना रोज सूचना मिळते.\nतुम्हाला फक्त *संकलन उशिरा, चुकले किंवा बदलले* तर संदेश पाठवू.'),buttons:[{id:'al_changes',label:L(p,'Only changes','फक्त बदल')},{id:'al_every',label:L(p,'Every pickup','प्रत्येक संकलन')}]});}
+async function finishOnboard(p){
+  S.step[p]='ready';S.reg=true;log('db','Onboarding complete → profile saved (phone ↔ Flat 1104, role, language, alert setting)');
+  await bot(p,{text:L(p,'🎉 You’re all set!\n\nRule from 1 December: *no segregation, no pickup*. Mixed bags will be returned with the reason. Keep wet, dry and sanitary waste separate.','🎉 सर्व तयार!\n\n१ डिसेंबरपासून नियम: *वर्गीकरण नाही, संकलन नाही*. मिश्र पिशव्या कारणासह परत केल्या जातील.')});
+  return showMenu(p,L(p,'Tap the menu any time.','केव्हाही मेनू उघडा.'));
+}
+
+/* ---------- features ---------- */
+function pickupStatus(p){
+  log('gps','Read latest geofence event for Lata’s cart');
+  let status;
+  if(S.delay)status=L(p,'⚠️ Delayed. The feeder truck broke down. New time: *4:00 pm*.','⚠️ उशीर. नवीन वेळ: *दुपारी ४*.');
+  else if(S.collected==='ok')status=L(p,`✅ Collected at ${S.collectedAt}. Segregated.`,`✅ ${S.collectedAt} ला संकलन झाले.`);
+  else if(S.collected==='ret')status=L(p,`✅ Collected at ${S.collectedAt}. ${S.returned} bag(s) returned (B-Wing, floors 9–11).`,`✅ संकलन झाले. ${S.returned} पिशवी परत.`);
+  else if(S.near)status=L(p,'🚶‍♀️ On the way. About 10 minutes away.','🚶‍♀️ येत आहेत. सुमारे १० मिनिटे.');
+  else if(S.route)status=L(p,'🚶‍♀️ Route started. 2 societies before yours.','🚶‍♀️ मार्ग सुरू. तुमच्या आधी २ सोसायट्या.');
+  else status=L(p,'Not started yet. Usual time: 8:30–9:00 am.','अजून सुरू नाही. नेहमीची वेळ: सकाळी ८:३०–९.');
+  return bot(p,{text:L(p,`*Pickup today · ${SOCIETY.name}*\nPicker: Lata (SWaCH)\n${status}`,`*आजचे संकलन · ग्रीन मेडोज*\nकचरावेचक: लता (SWaCH)\n${status}`),buttons:[{id:'menu',label:L(p,'Main menu','मुख्य मेनू')}]});
+}
+function askFloor(p){S.step[p]='r_floor';return bot(p,{text:'Which floors were the bags from? Residents of those floors will be told. We never name a single flat.',buttons:[{id:'rf_b911',label:'B-Wing 9–11'},{id:'rf_a13',label:'A-Wing 1–3'},{id:'rf_unknown',label:'Not sure'}]});}
+function binReply(p,bin,tip){
+  const b=BIN[bin];
+  return bot(p,{card:`<div class="bin ${b[0]}">${S.lang[p]==='mr'?b[2]:b[1]}</div>`,text:tip,buttons:[{id:'m_bin',label:L(p,'Ask another item','आणखी विचारा')},{id:'menu',label:L(p,'Main menu','मुख्य मेनू')}]});
+}
+async function handlePhoto(p,k){
+  if(p==='raju'&&S.step.raju==='r_photo'){S.tmp.photo=true;log('db','Photo from housekeeping stored (90-day retention), attached to today’s result');return askFloor(p);}
+  if(S.step[p]==='photo-problem'){log('db','Photo stored with the complaint (90-day retention)');return askLocation(p);}
+  await bot(p,{text:L(p,'🔍 Checking your photo…','🔍 फोटो तपासत आहे…')},400);
+  log('ai','Vision model (Claude Haiku 5.5): ~1,600 input tokens (photo + bin rules, rules cached) + ~80 output tokens → structured JSON {item, bin, confidence, follow_up}',0.02);
+  const R={pizza:null,banana:['wet',L(p,'Banana peel → *wet bin*.','केळ्याची साल → *ओला कचरा*.')],battery:['haz',L(p,'Batteries → *never in a bin*. Keep them for the e-waste drive on 7 Nov.','बॅटऱ्या → *डब्यात नाही*. ७ नोव्हेंबरच्या ई-कचरा मोहिमेसाठी ठेवा.')],bottle:['dry',L(p,'Plastic bottle → *dry bin*. Rinse it first.','प्लास्टिक बाटली → *सुका कचरा*. आधी धुवा.')],bulb:['haz',L(p,'CFL bulb → *hazardous*. It has mercury. Wrap it and keep it aside.','सीएफएल → *घातक*. गुंडाळून बाजूला ठेवा.')],box:['dry',L(p,'Cardboard → *dry bin*, or give it to the raddiwala.','पुठ्ठा → *सुका कचरा*.')]}[k];
+  if(!R){log('ai','Confidence 0.62 (below 0.8) → ask a follow-up question instead of guessing');
+    return bot(p,{text:L(p,'This looks like a *pizza box*. Is there food or oil on it?','हा *पिझ्झा बॉक्स* दिसतो. त्यावर अन्न किंवा तेल आहे का?'),buttons:[{id:'g_yes',label:L(p,'Yes, greasy','हो, तेलकट')},{id:'g_no',label:L(p,'No, clean','नाही, स्वच्छ')}]});}
+  return binReply(p,R[0],R[1]);
+}
+function missed(p){
+  if(S.delay){log('db','Known delay on this route → no new ticket needed');return bot(p,{text:L(p,'We already know about this. 🙏\nThe feeder truck broke down. New pickup time: *4:00 pm today*. A backup truck is on the way.','आम्हाला याची माहिती आहे. 🙏\nनवीन वेळ: *आज दुपारी ४*.'),buttons:[{id:'menu',label:L(p,'Main menu','मुख्य मेनू')}]});}
+  return bot(p,{text:L(p,`Report a missed pickup for *${SOCIETY.name}*, today (${new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'})})?`,'*ग्रीन मेडोज* साठी आजचे संकलन चुकले असे कळवायचे?'),buttons:[{id:'mis_yes',label:L(p,'Yes, report','हो, कळवा')},{id:'mis_cancel',label:L(p,'Cancel','रद्द करा')}]});
+}
+function missedCreate(p){
+  S.ticket++;const id='MP-'+S.ticket;S.tickets.push({id,p,kind:'missed'});
+  log('db',`Ticket ${id} created (society, date, reporter)`);log('route',`Routed to: SWaCH ward coordinator, ${SOCIETY.ward} (owner of the collection stage). Target: by 2 pm`);
+  return bot(p,{text:L(p,`📝 Ticket *#${id}* created.\nSent to: SWaCH coordinator, ${SOCIETY.ward}\nWe’ll update you by *2:00 pm*.`,`📝 तक्रार *#${id}* नोंदवली.\nपाठवली: SWaCH समन्वयक\n*दुपारी २* पर्यंत कळवू.`)});
+}
+function askLocation(p){S.step[p]='loc';return bot(p,{text:L(p,'Where is it? Share the location.','हे कुठे आहे? लोकेशन पाठवा.'),buttons:[{id:'pb_loc',label:L(p,'Send location','लोकेशन पाठवा'),icon:'📍'}]});}
+function problemCreate(p){
+  S.ticket++;const id='PB-'+S.ticket;S.tickets.push({id,p,kind:'problem'});S.step[p]='ready';
+  log('db',`Ticket ${id} created with photo + location`);log('route','Location → ward boundary lookup → Aundh–Baner ward office (sanitary inspector). Target: 24 h');
+  return bot(p,{text:L(p,`📝 Ticket *#${id}* created.\nSent to: Ward office, ${SOCIETY.ward} (sanitary inspector)\nTarget: within *24 hours*. We’ll message you when it’s done.`,`📝 तक्रार *#${id}* नोंदवली.\nपाठवली: प्रभाग कार्यालय\n*२४ तासांत* पूर्ण.`)});
+}
+function scoreCard(p,isTemplate){
+  const card=`<div class="card"><div style="font-weight:700">${SOCIETY.name} · October 2026</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="big">94%</span><span style="color:#2b7a4b;font-weight:600">↑ 2% · above 85% target</span></div>
+   <div class="bars">${[71,78,86,90,92,94].map((v,i)=>`<i class="${v<85?'l':''}" style="height:${v-30}%"></i>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:10px;color:#5e6672"><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span></div>
+   <div class="grid"><div>Bags returned<b>3</b></div><div>Ward rank<b>7 / 64</b></div><div>PMC on time<b>96%</b></div><div>Complaints fixed in 48 h<b>9 / 10</b></div></div></div>`;
+  const msg={card,text:L(p,'Your society is on track: if you stay above 85%, half your cleanliness tax comes off next year’s bill. 👏','तुमची सोसायटी पुढील वर्षीच्या कर सवलतीसाठी योग्य मार्गावर आहे. 👏'),buttons:[{id:'sc_mistakes',label:L(p,'Common mistakes','सामान्य चुका')}],cta:{label:L(p,'Full report','संपूर्ण अहवाल'),url:'swachhpune.example/society/GM-0231'}};
+  log('db','Society score read from daily results table (server renders the card as an image)');
+  if(isTemplate)return template(p,Object.assign({hdr:L(p,'📊 Your society’s score for October','📊 ऑक्टोबरचे गुण')},msg),'monthly_score');
+  return bot(p,msg);
+}
+function taxOrder(p){
+  log('db','Tax due read from PMC property-tax system (API) for PTN 00-000-0000');
+  return bot(p,{order:{no:'PT2627000000',item:'Property tax 2026–27 · 1st half',sub:'Flat 1104, B-Wing, Green Meadows CHS',amt:'4,666.00'},text:L(p,'Due 30 June 2026. Pay the full year by 31 May for the early-payment discount.','अंतिम तारीख ३० जून २०२६.')});
+}
+async function payDone(p,m){
+  await bot(p,{hdr:'PMC Swachh Pune ✓',text:L(p,'Status: *Payment received*\nThank you. ₹4,666 has been credited to Property ID PTN 00-000-0000.','स्थिती: *भरणा मिळाला*\nधन्यवाद.')});
+  await bot(p,{doc:'PMC_Tax_Receipt_2026-27_H1.pdf',text:L(p,'Your receipt.','तुमची पावती.'),cta:{label:L(p,'View bill','देयक पहा'),url:'swachhpune.example/bill/PTN-00-000-0000'}},900);
+}
+function household(p){
+  const list=S.household.map(h=>`• ${h.n} · ${h.r}`).join('\n');
+  return bot(p,{text:L(p,`*People linked to Flat 1104*\n${list}`,`*फ्लॅट ११०४ शी जोडलेले*\n${list}`),buttons:[{id:'hh_add',label:L(p,'Add a person','व्यक्ती जोडा')},{id:'hh_remove',label:L(p,'Remove a person','व्यक्ती काढा')},{id:'menu',label:L(p,'Main menu','मुख्य मेनू')}]});
+}
+async function pickerResult(p,r){
+  S.step[p]='idle';S.collectedAt=tstr(S.clock);
+  if(r==='ok'){S.collected='ok';log('db','Daily result saved: Green Meadows → accepted (counts toward score)');
+    await bot(p,{text:'नोंद झाली ✓ (Recorded)\nपुढे: Sai Heritage (३५० मी.)'});
+    if(S.alertMode==='every')template('meera',{hdr:'✅ Collected',text:`Your society’s waste was collected at ${S.collectedAt}. *Segregated* ✓`},'collected_ok');
+    else log('db','Meera’s setting = only changes → no message sent to her (saves cost)');
+    return;}
+  if(r==='none'){S.collected='none';log('db','Daily result saved: waste not handed over');
+    await bot(p,{text:'नोंद झाली. हाउसकीपिंगला कळवले आहे.'});
+    template('raju',{hdr:'⚠️ Waste not handed over',text:'Lata reached the gate at '+S.collectedAt+' but no bins were there. She will come back once at 9:30 am.',buttons:[{id:'hk_ready',label:'Bins ready now'}]},'not_handed_over');return;}
+  S.collected='ret';S.returned=S.tmp.bags||1;const reason=S.tmp.reason||['Mixed waste','मिश्र कचरा'];
+  log('db',`Daily result saved: ${S.returned} bag(s) returned · reason: ${reason[0]} · floors 9–11 · photo`);
+  await bot(p,{text:'नोंद झाली ✓ सोसायटी व हाउसकीपिंगला कारणासह कळवले. गेटवर तुम्हाला काही समजावून सांगायची गरज नाही.\n(Recorded. The society and housekeeping have been told the reason.)'});
+  template('raju',{img:'bag',hdr:`⚠️ ${S.returned} bag(s) returned`,text:`At ${S.collectedAt} (B-Wing, floors 9–11).\nReason: *${reason[0]}*.\nKeep them in the holding area. Re-sorted bags go with tomorrow’s pickup.`,buttons:[{id:'hk_how',label:'How to re-sort'},{id:'hk_dispute',label:'Dispute this'}]},'bags_returned');
+  template('meera',{hdr:'⚠️ Bags returned from your floor',text:`${S.returned} bag(s) from B-Wing, floors 9–11 were returned today.\nReason: *${reason[0]}*.\nHousekeeping will keep them aside. Please check your bins tonight.`,buttons:[{id:'m_bin',label:'Which bin?'}]},'bags_returned_floor');
+}
+
+/* =========================================================
+   LATA: CART TAG (3 buttons) + BASIC PHONE (SMS)
+   Pickers have no smartphone. The GPS tag on the cart has three
+   physical buttons; updates reach her basic phone as SMS.
+   ========================================================= */
+const SMS_RATE=0.20; // ₹ per transactional SMS (approx.)
+function sms(text){S.dev.sms.unshift({text,t:tstr(S.clock)});log('tpl','SMS (transactional, DLT-registered) → Lata’s basic phone',SMS_RATE);if(S.persona!=='lata'){S.unread.lata++;renderPersonas();}}
+function renderDevice(){
+  const d=S.dev;const c=$('#chat');
+  c.innerHTML=`<div class="dev">
+    <div class="top"><span><span class="led"></span>GPS · SWaCH cart tag #GM-14</span><span>🔋 86%</span></div>
+    <div class="lcd">${esc(d.display)}</div>
+    <div class="keys">
+      <button class="key k1" data-k="ok" ${d.atGate?'':'disabled'}><span class="sym">✓</span><span>सर्व वर्गीकृत<small>All segregated</small></span></button>
+      <button class="key k2" data-k="ret" ${d.atGate?'':'disabled'}><span class="sym">↩</span><span>पिशवी परत${d.count?' · '+d.count:''}<small>Bag returned: press once per bag</small></span></button>
+      <button class="key k3" data-k="none" ${d.atGate?'':'disabled'}><span class="sym">✕</span><span>कचरा दिला नाही<small>Not handed over</small></span></button>
+    </div></div>
+    <div class="sms"><h4>📱 Lata’s basic phone: SMS from PMC</h4>${d.sms.length?d.sms.map(m=>`<div class="m">${esc(m.text)}<small>PMC-SWCH · ${m.t}</small></div>`).join(''):'<div class="m">No messages yet.</div>'}</div>`;
+  c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>pressKey(b.dataset.k));
+  $('#clock').textContent=tstr(S.clock).replace(/ (am|pm)/,'');
+}
+function pressKey(k){
+  const d=S.dev;if(!d.atGate)return;
+  log('gps',`Cart tag button pressed: ${k==='ok'?'All segregated':k==='ret'?'Bag returned':'Not handed over'} (sent over the tag’s SIM with the GPS position)`);
+  if(k==='ret'){d.count++;d.display=`Green Meadows CHS\n${d.count} पिशवी परत… (३ सेकंदात पाठवले जाईल)\n${d.count} bag(s) returned… sending in 3 s`;clearTimeout(d.timer);d.timer=setTimeout(()=>deviceSend('ret'),3000);render();return;}
+  deviceSend(k);
+}
+function deviceSend(k){
+  const d=S.dev;d.atGate=false;S.collectedAt=tstr(S.clock);
+  if(k==='ok'){S.collected='ok';d.display='बीप ✓ नोंद झाली\nRecorded: all segregated\nपुढे: Sai Heritage (350 m)';
+    log('db','Daily result saved: Green Meadows → accepted (counts toward the score)');
+    if(S.alertMode==='every'&&S.reg)template('meera',{hdr:'✅ Collected',text:`Your society’s waste was collected at ${S.collectedAt}. *Segregated* ✓`},'collected_ok');
+    else log('db','Residents on “only changes” get nothing (no cost)');}
+  if(k==='none'){S.collected='none';d.display='बीप ✓ नोंद झाली\nRecorded: not handed over';
+    log('db','Daily result saved: waste not handed over');
+    template('raju',{hdr:'⚠️ Waste not handed over',text:`Lata reached the gate at ${S.collectedAt} but no bins were there. She will come back once at 9:30 am.`,buttons:[{id:'hk_ready',label:'Bins ready now'}]},'not_handed_over');}
+  if(k==='ret'){S.collected='ret';S.returned=d.count;d.display=`बीप ✓ नोंद झाली\nRecorded: ${d.count} bag(s) returned\nपुढे: Sai Heritage (350 m)`;
+    log('db',`Daily result saved: ${d.count} bag(s) returned · reason and photo pending from housekeeping`);
+    S.step.raju='r_reason';
+    template('raju',{hdr:`↩️ ${d.count} bag(s) returned at the gate`,text:`Lata returned ${d.count} bag(s) at ${S.collectedAt}. Please tell us *what was wrong* and send *one photo*, so the residents know what to fix. (Lata has no smartphone.)`,list:{label:'Choose the reason',title:'What was wrong?',sections:[{title:'Reason',rows:[{id:'rr_food',title:'Food in the dry bag'},{id:'rr_plastic',title:'Plastic in the wet bag'},{id:'rr_san',title:'Sanitary waste not marked'},{id:'rr_other',title:'Mixed waste (other)'}]}]}},'bags_returned_confirm');}
+  d.count=0;render();
+}
+
+/* =========================================================
+   SYSTEM EVENTS
+   ========================================================= */
+const EV={
+  route(){S.route=true;tick(5);log('gps','Cart tag #GM-14 online (battery 86%)');
+    S.dev.display='मार्ग सुरू ✓ १४ सोसायट्या\nRoute started · 14 societies\nपुढे: Silver Oak CHS';
+    sms('सुप्रभात लता. आजचा मार्ग: १४ सोसायट्या. कार्ट टॅग चालू. प्रत्येक गेटवर फक्त एक बटण दाबा.');},
+  near(){S.near=true;tick(8);log('gps','Geofence ENTER: zone “before Green Meadows CHS” → ETA ~10 min');
+    template('raju',{hdr:'🚶‍♀️ Picker arriving in ~10 minutes',text:`Lata (SWaCH) will reach *${SOCIETY.name}* at about ${tstr(S.clock+10)}.\nPlease bring the floor bins to the gate.`,buttons:[{id:'hk_ready',label:'Bins ready ✓'},{id:'hk_more',label:'Need 10 more min'}]},'pickup_eta');
+    log('tpl','Same template → 1 house help linked to this society (Sunita); duplicates across flats removed',RATE.utility);
+    if(S.reg&&S.alertMode==='every')template('meera',{hdr:'🚶‍♀️ Picker arriving in ~10 minutes',text:`Lata will reach your society at about ${tstr(S.clock+10)}.`},'pickup_eta');
+    else log('db','Residents with “only changes” are skipped (no cost)');},
+  arrive(){tick(10);log('gps','Geofence ENTER: Green Meadows CHS gate → cart tag buttons switch on (beeps once)');
+    S.dev.atGate=true;S.dev.display='📍 Green Meadows CHS\nकचरा कसा होता? बटण दाबा\nHow was the waste? Press a button';
+    if(S.persona!=='lata'){S.unread.lata++;renderPersonas();}},
+  delay(){S.delay=true;tick(3);log('route','Truck GPS: stopped 25 min at feeder point + supervisor marked “breakdown” → route delay');
+    const msg={hdr:'⏱️ Pickup delayed today',text:`The feeder truck broke down. Your society’s pickup is moved to *4:00 pm*. A backup truck is on the way.\nThe picker is not at fault. You don’t need to report this.`};
+    template('raju',Object.assign({},msg),'route_delay');
+    if(S.reg)template('meera',Object.assign({},msg),'route_delay'); else log('db','Meera not registered yet → not messaged');
+    sms('फीडर ट्रक बंद पडला. पिशव्या फीडर पॉइंट २ वर ठेवा. बॅकअप ट्रक दुपारी ४ ला. रहिवाशांना कारण कळवले आहे.');},
+  resolve(){if(!S.tickets.length){log('db','No open tickets');return;}
+    S.tickets.forEach(tk=>{log('route',`Ticket #${tk.id} marked resolved by ${tk.kind==='missed'?'SWaCH coordinator':'ward office'} (with photo)`);
+      template(tk.p,{hdr:`✅ Update on #${tk.id}`,text:tk.kind==='missed'?'A backup picker collected your society’s waste at 1:10 pm.\nIs it fixed?':'The ward team cleared it at 11:40 am.\nIs it fixed?',img:tk.kind==='missed'?undefined:'binfull',buttons:[{id:'fx_yes',label:'Yes, fixed'},{id:'fx_no',label:'Not fixed'}]},'ticket_resolved');});
+    S.tickets=[];},
+  drive(){if(!S.reg){log('db','Meera not registered → skipped');return;}template('meera',{hdr:'♻️ E-waste drive tomorrow',text:'Sat 7 Nov, 9 am–1 pm at Baner ward office. Bring batteries, bulbs, chargers and old phones.'},'drive_reminder');},
+  monthly(){S.clock=9*60;log('db','1st of the month job: compute society scores from daily results');
+    scoreCard('raju',true);if(S.reg)scoreCard('meera',true);else log('db','Meera not registered → skipped');},
+  quarter(){if(!S.reg){log('db','Meera not registered → skipped');return;}
+    log('db','Quarterly job: credit earned so far = days segregated ÷ pickup days × ₹101 (half the cleanliness tax), per flat');
+    const card=`<div class="card"><div style="font-weight:700">Your tax savings so far · Apr–Sep 2026</div><div style="display:flex;align-items:baseline;gap:8px;margin-top:6px"><span class="big">₹51</span><span style="color:#5e6672">of ₹101 possible this year</span></div><div style="height:10px;background:#e9ecef;border-radius:99px;margin:10px 0 4px;overflow:hidden"><i style="display:block;width:50%;height:100%;background:#1f6f8b"></i></div><div style="display:flex;justify-content:space-between;font-size:11px;color:#5e6672"><span>Q1 ✓ ₹25</span><span>Q2 ✓ ₹26</span><span>Q3</span><span>Q4</span></div><div class="grid"><div>Society score<b>93%</b></div><div>Target<b>85%</b></div></div></div>`;
+    template('meera',{card,hdr:'💰 You’ve saved ₹51 on next year’s property tax',text:'Your society stayed above 85% for two quarters. Keep it up to get the full *₹101* off next year’s bill.\nAll 280 flats together have saved *₹14,280* so far.',buttons:[{id:'sc_mistakes',label:'Common mistakes'}],cta:{label:'See my savings',url:'swachhpune.example/savings/PTN-00-000-0000'}},'quarterly_credit');},
+  bill(){if(!S.reg){log('db','Meera not registered → skipped');return;}
+    template('meera',{hdr:'🧾 Your property-tax bill for 2026–27 is ready',doc:'PMC_Property_Tax_Bill_2026-27.pdf',text:'Total: ~₹9,309~ *₹9,208*\n🎉 Your society scored 92% (target 85%), so a *₹101 waste credit* (half your cleanliness tax) is taken off your bill.\nDue in two halves: ₹4,666 by 30 June, ₹4,542 by 31 December.',cta:{label:'View bill',url:'swachhpune.example/bill/PTN-00-000-0000'},buttons:[{id:'m_tax',label:'Pay now'}]},'tax_bill_ready');}
+};
+document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>{EV[b.dataset.ev]();render();});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function seed(){
+  // Raju: already registered housekeeping; yesterday's alert in history
+  S.chats.raju.push({from:'bot',t:'8:31 am',hdr:'🚶‍♀️ Picker arriving in ~10 minutes',text:'Lata (SWaCH) will reach *Green Meadows CHS* at about 8:41 am.\nPlease bring the floor bins to the gate.',buttons:[{id:'hk_ready',label:'Bins ready ✓'}],used:true});
+  S.chats.raju.push({from:'me',t:'8:32 am',text:'Bins ready ✓'});
+  S.chats.raju.push({from:'bot',t:'8:44 am',text:'✅ Collected at 8:44 am. Segregated. Thank you, Raju!',list:mainMenu('raju')});
+  // Lata: no smartphone. SWaCH coordinator registered her basic phone for SMS.
+  S.dev.sms.push({t:'7:02 am',text:'नमस्कार लता. SWaCH ने तुमचा फोन PMC सेवेत जोडला आहे. तुम्हाला काहीही पाठवायची गरज नाही. कार्टवरील टॅगची बटणे वापरा.'});
+  // Meera: new user. Suggested first message (like Pune Metro's prefilled text)
+  S.chats.meera.push({from:'bot',t:'8:20 am',text:'Prototype tip: type *Hi*, or tap below to send the message that the QR code on the tax bill pre-fills.',buttons:[{id:'qr',label:'Send QR message'}]});
+}
+function reset(){S=fresh();$('#log').innerHTML='';$('#cost').textContent='₹0.00';seed();renderPersonas();render();closeSheet();}
+$('#reset').onclick=reset;
+const _handle=handle;
+handle=async function(p,id){if(id==='qr'){userSays(p,'Hi, I want to register my home. Bill code: PTN-4821-K');return welcome(p,true);}return _handle(p,id);};
+if(matchMedia('(max-width:1100px)').matches){$('#pCtrl').open=false;$('#pLog').open=false;}
+reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accountable Pune</title>
+<link rel="stylesheet" href="css/deck.css">
+</head>
+<body>
+<div id="sprite" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"></div>
+<div id="stage">
+<canvas id="world"></canvas>
+
+<!-- 1 · TITLE -->
+<section class="slide" id="s1">
+  <div class="ttl" style="top:150px;max-width:900px">
+    <div class="eyebrow"><span class="chip"></span>IMP 2026 · Group 34 · Civic behaviour</div>
+    <h1 style="font-size:78px;margin-top:18px">Civic behaviour in Pune</h1>
+    <div class="sub" style="font-size:32px;line-height:1.3;margin-top:18px">How civic behaviour breaks down, seen from two angles: traffic and household waste management</div>
+  </div>
+  <div class="team-legend">
+    <div class="h">Team</div>
+    <div><b>Adrija Chakravorty</b> · Psychology / DMAC</div>
+    <div><b>Anoushka Sethia</b> · Business Analytics / DMAC</div>
+    <div><b>Chahat Gupta</b> · CS / Business Analytics</div>
+    <div><b>Dhavani Malik</b> · HR / Psychology</div>
+    <div><b>Lavanya Krishnaswamy</b> · Psychology / DMAC</div>
+    <div><b>Navreet Ajmani</b> · CS / Design</div>
+    <div><b>Siya Mittal</b> · Psychology / Advertising &amp; Branding</div>
+    <div><b>Tanvee Goenka</b> · Design / Marketing</div>
+  </div>
+  <aside class="notes">We're Group 34. Over this semester we studied why civic rules break down in Pune, and designed two systems, one for traffic and one for household waste. We'll show you what we found, what we built, and where it might not work.</aside>
+</section>
+
+<!-- 2 · INTRODUCTION -->
+<section class="slide" id="s2">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>02 · Situation</div><h1>Our topic is civic behaviour. We studied it from two angles.</h1></div>
+  <div class="panel l" data-s="1" style="top:230px;width:640px">
+    <h3>From the proposal</h3>
+    <ul>
+      <li><b>Civic sense</b> is the shared rules for public space. <b>Civic behaviour</b> is what people actually do.</li>
+      <li>Both are shaped by social norms, institutions, infrastructure and enforcement.</li>
+      <li>We looked at it through <b>two angles every Pune resident lives daily</b>: <span class="tag t-police">Traffic</span>using the road, and <span class="tag t-wet">Waste</span>getting rid of household waste.</li>
+    </ul>
+  </div>
+  <div class="card" data-s="1">One topic, civic behaviour. Two angles: traffic and waste management.</div>
+  <aside class="notes">Our project is about civic behaviour: the gap between the rules people know and what they actually do in shared spaces. In our proposal we looked at it broadly: norms, institutions, governance and infrastructure. To design something real, we took two angles every Pune resident lives daily: traffic, how we use the road, and waste management, what we do with household waste. Both are shared systems where one person's shortcut becomes everyone's problem.</aside>
+</section>
+
+<!-- 3 · WHY -->
+<section class="slide" id="s3">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>03 · Situation</div><h1>Why civic behaviour: the same problems show up in every Indian city</h1></div>
+  <div class="panel r stats5" style="top:180px">
+    <div class="stats">
+      <div class="stat" data-s="1"><div class="ib civic"><svg class="ic"><use href="#bus"/></svg></div><div class="n">30–40<small>%</small></div><div class="d">of trips are now on public transport, down from 60–70% in 2000. <span class="src">The Hindu [check Pune CMP figures]</span></div></div>
+      <div class="stat" data-s="2"><div class="ib citizen"><svg class="ic"><use href="#parking"/></svg></div><div class="n">50<small>%</small></div><div class="d">of road space in central Varanasi is taken by irregular parking. <span class="src">Varanasi Smart City plan, Economic Times</span></div></div>
+      <div class="stat" data-s="3"><div class="ib wet"><svg class="ic"><use href="#bin"/></svg></div><div class="n">78<small>%</small></div><div class="d">of Bhubaneswar households don't segregate; only ~35% of Bengaluru does. <span class="src">Times of India</span></div></div>
+      <div class="stat" data-s="4"><div class="ib data"><svg class="ic"><use href="#rupee"/></svg></div><div class="n">2.4<small>%</small></div><div class="d">of Smart Cities money went to solid waste, against 16.6% to transport. <span class="src">Economic Times</span></div></div>
+      <div class="stat" data-s="5"><div class="ib civic"><svg class="ic"><use href="#building"/></svg></div><div class="n">8→12</div><div class="d">Pune fell from 8th to 12th in Swachh Survekshan 2024, the national cleanliness ranking. <span class="src">Swachh Survekshan 2024</span></div></div>
+    </div>
+  </div>
+  <div class="card" data-s="5">Awareness campaigns have run for decades. The behaviour hasn't changed.</div>
+  <aside class="notes">This isn't only a Pune problem. (Click) Across Indian cities, public transport has fallen from 60 to 70 percent of trips in 2000 to 30 to 40 percent today, so the roads filled with private vehicles. (Click) In central Varanasi, irregular parking takes up about half the road. (Click) On waste, 78 percent of households in Bhubaneswar don't segregate, and only about 35 percent of Bengaluru does, even after awareness drives. (Click) Under the Smart Cities Mission, only 2.4 percent of the money went to solid waste, against 16.6 percent to transport. (Click) And closer to home, Pune fell from 8th to 12th in Swachh Survekshan 2024, the national cleanliness ranking. Swachh Bharat has run since 2014 and Road Safety Week since 1989. So awareness clearly isn't the missing piece, and that's where our research started.</aside>
+</section>
+
+<!-- 4 · GAPS -->
+<section class="slide" id="s4">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>04 · Task</div><h1>What existing research and civic tools miss</h1></div>
+  <div class="panel r gaps" style="top:200px;width:740px" data-upto="0">
+    <div class="ilist">
+      <div class="irow"><div class="ib citizen"><svg class="ic"><use href="#people"/></svg></div><b>1 · Research skews to youth and education</b></div>
+      <div class="irow"><div class="ib civic"><svg class="ic"><use href="#road"/></svg></div><b>2 · Behaviour and infrastructure are studied apart</b></div>
+      <div class="irow"><div class="ib data"><svg class="ic"><use href="#phone"/></svg></div><b>3 · Civic apps only go one way</b></div>
+      <div class="irow"><div class="ib police"><svg class="ic"><use href="#gavel"/></svg></div><b>4 · Penalties alone don't last</b></div>
+      <div class="irow"><div class="ib civic"><svg class="ic"><use href="#target"/></svg></div><b>5 · Change needs a predictable service</b></div>
+    </div>
+  </div>
+  <div class="media stack" data-s="1" style="right:64px;top:190px;width:780px;height:420px"><img src="media/img/echallan-pay.webp" alt="Today's eChallan portal: look up a challan by number and pay"><div class="cap">Gap 3 in practice: today's eChallan portal lets you look up a challan and pay.</div></div>
+  <div class="panel r" data-s="1" style="top:640px;width:780px;font-size:21px">
+    <div class="ilist">
+      <div class="irow"><div class="ib warn"><svg class="ic"><use href="#cross"/></svg></div><div><b>No record of who was riding</b><span>The owner pays; the rider learns nothing.</span></div></div>
+      <div class="irow"><div class="ib warn"><svg class="ic"><use href="#eye"/></svg></div><div><b>Nothing about the state's side</b><span>Was the camera, the signal or the road working? Nobody can see.</span></div></div>
+    </div>
+  </div>
+  <div class="card" data-s="0">Most tools ask citizens to report. None show whether the state did its part.</div>
+  <aside class="notes">We won't repeat the whole literature review; the short version is five gaps, numbered on the board. One: most Indian research on civic sense looks at young people and civic education, not at how adults behave in everyday public spaces. Two: behaviour and infrastructure are studied separately, but we found each depends on the other. Three: civic apps only go one way. Citizens complain, and rarely see what happened. Four: penalties alone don't last. Ajzen's theory of planned behaviour says people act when they believe the behaviour is normal, expected and within their control, and Bandura's social learning theory says unpunished rule-breaking that people can see becomes the norm. Kohlberg adds that behaviour lasts longer when people understand why a rule matters, not just fear the fine. Five: Indore, the city that improved, did it by pairing infrastructure with consistent enforcement and a predictable routine. (Click) Here's gap 3 in practice: today's eChallan only lets you look up and pay. There's no record of who was riding, and nothing about the state's side. We'll come back to these gaps when we show what we built.</aside>
+</section>
+
+<!-- 5 · PRIMARY RESEARCH -->
+<section class="slide" id="s5">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>05 · Action</div><h1>Primary research: who we spoke to</h1></div>
+  <div class="panel r" style="top:180px;width:880px;padding:22px 24px" data-upto="0">
+    <h3><svg class="ic"><use href="#car"/></svg> Traffic · 4 interviews + street observation (Baner, Wakad)</h3>
+    <div class="pgrid"><div class="pc"><div class="av" style="background:var(--police)">SJ</div><div><b>Somnath Jagdale</b><span>Professional driver</span></div></div><div class="pc"><div class="av" style="background:var(--police)">AD</div><div><b>Aditya Dhir</b><span>Bike rider, Pune and Mumbai</span></div></div><div class="pc"><div class="av" style="background:var(--police)">PA</div><div><b>Pooja Agarwal</b><span>Two-wheeler commuter</span></div></div><div class="pc"><div class="av" style="background:var(--police)">NB</div><div><b>Niraali Agarwal Bora</b><span>Car and cab user</span></div></div></div>
+    <h3 style="margin-top:16px"><svg class="ic"><use href="#bin"/></svg> Waste · 5 conversations + 1 comparison city</h3>
+    <div class="pgrid"><div class="pc"><div class="av" style="background:#4D7E2C">VS</div><div><b>Vishnu sir</b><span>Ex-SWaCH / KKPKP, 2010–19</span></div></div><div class="pc"><div class="av" style="background:#4D7E2C">HC</div><div><b>Himanshu Chaturvedi</b><span>Waste lead, KPMG</span></div></div><div class="pc"><div class="av" style="background:#4D7E2C">WW</div><div><b>WasteWise volunteer</b><span>Ravet, PCMC</span></div></div><div class="pc"><div class="av" style="background:#4D7E2C">CN</div><div><b>Community / NGO</b><span>Patil Estate</span></div></div><div class="pc"><div class="av" style="background:#4D7E2C">V</div><div><b>Street vendors</b><span>Pune</span></div></div><div class="pc"><div class="av" style="background:#8A63B5">HJ</div><div><b>Hitanshi Jain</b><span>Indore resident (comparison)</span></div></div></div>
+    <h3 style="margin-top:16px">Method</h3>
+    <div class="method oneline"><span class="st"><svg class="ic"><use href="#book"/></svg>Affinity clusters</span><span class="ar">→</span><span class="st"><svg class="ic"><use href="#pencil"/></svg>8 sketches</span><span class="ar">→</span><span class="st"><svg class="ic"><use href="#idea"/></svg>Belief + contradiction = insight</span><span class="ar">→</span><span class="st"><svg class="ic"><use href="#target"/></svg>How Might We</span></div>
+  </div>
+  <div class="media stack" data-s="1" style="left:72px;top:300px;width:1110px;height:520px"><img src="media/img/synthesis-waste.webp" alt="Waste synthesis board"><div class="cap">Waste clusters: incentives, enforcement, broken segregation, awareness vs action, shared and individual responsibility, unpleasant tasks</div></div>
+  <div class="media stack" data-s="1" style="left:1210px;top:180px;width:640px;height:780px"><img src="media/img/synthesis-traffic.webp" alt="Traffic synthesis board"><div class="cap">Traffic clusters: enforcement, infrastructure, safety, compliance, behaviour, reasons, comparison</div></div>
+  <aside class="notes">We spoke to people on both sides of each system: four riders and drivers, a former SWaCH organiser, a waste-management consultant, a volunteer, a community group, street vendors, and someone from Indore as a comparison. (Click) We clustered everything on FigJam and turned it into insights using one formula: what people believe, what the evidence shows instead, and what that gap tells us.</aside>
+</section>
+
+<!-- 6 · TRAFFIC INSIGHTS -->
+<section class="slide" id="s6">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>06 · Action</div><h1>What the interviews showed: the traffic angle</h1></div>
+  <div class="boxes" style="right:64px;top:170px;width:800px">
+    <div class="bx" data-s="0"><div class="irow"><div class="ib citizen"><svg class="ic"><use href="#scooter"/></svg></div><div><b>People break rules when the moment tips them</b><span>They know the rules. Being late, a long signal or nobody acting is what tips them.</span></div></div>
+      <div class="spec" style="margin:74px 24px 0 24px"><div class="bar"><div class="brace"><span>who we designed for</span></div><div class="dots" style="top:11px"><span class="dot" style="left:40%">Niraali</span><span class="dot" style="left:50%">Pooja</span><span class="dot" style="left:60%">Aditya</span></div></div>
+        <div class="marks"><div class="mk" style="left:6%">Rule followers</div><div class="mk hot" style="left:50%">Situational, apologetic breakers</div><div class="mk" style="left:94%">Proud ("bindaas") breakers</div></div></div></div>
+    <div class="bx" data-s="1"><div class="irow"><div class="ib police"><svg class="ic"><use href="#officer"/></svg></div><div><b>Police presence doesn't mean enforcement</b><span>People see signals jumped in front of officers, and outcomes as negotiable.</span></div></div>
+      <div class="loop" style="margin:10px 0 0 70px"><span class="node">Enforcement</span><span class="link"></span><span class="node">Police present</span><span class="link"></span><span class="node">Compliance</span></div></div>
+    <div class="bx" data-s="2"><div class="irow"><div class="ib civic"><svg class="ic"><use href="#pothole"/></svg></div><div><b>Compliance is a two-way deal</b><span>Asked for one fix, riders chose road repair. Enforcement on a broken road feels unfair.</span></div></div></div>
+    <div class="bx" data-s="3"><div class="irow"><div class="ib data"><svg class="ic"><use href="#bill"/></svg></div><div><b>The challan reaches the wrong person</b><span>Camera fines go to the vehicle owner, so the rider learns nothing.</span></div></div></div>
+  </div>
+  <div class="card" data-s="3" style="left:34%">Rules are broken when the moment tips people, and nothing certain follows.</div>
+  <aside class="notes">On the board is Shalini, our persona: a 45-year-old mother, late for the school drop, riding through the red while everyone else waits. Nobody we interviewed was ignorant of the rules. Look at this line. At one end are rule followers, who stop at a red light whether or not anyone is watching. At the other end are the proud, "bindaas" rule breakers, who break rules openly and don't feel bad about it. Most people sit in the middle: situational rule breakers. Niraali, Pooja and Aditya are all here. They know the rules, mostly follow them, and break them only when they feel they have to: running late, a signal that feels too long, nobody acting. And they feel apologetic afterwards. That guilt is the opening, so this middle group is who we designed for. (Click) Second: police presence doesn't automatically mean enforcement. People told us they see signals jumped in front of officers, and see outcomes as negotiable, so the chain from enforcement to presence to compliance breaks at both links. (Click) Third: compliance is a two-way deal. Asked for one fix, Aditya and Somnath both chose road repair. When the state hasn't held up its side, enforcement feels unfair. (Click) And fourth: the challan goes to the owner of the vehicle, not the person riding, so the rider never feels the consequence and learns nothing.</aside>
+</section>
+
+<!-- 7 · WASTE INSIGHTS -->
+<section class="slide" id="s7">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>07 · Action</div><h1>The waste angle, and the civic pattern in both</h1></div>
+  <div class="panel l" style="top:240px;width:780px">
+    <div class="ilist">
+      <div class="irow" data-s="0"><div class="ib data"><svg class="ic"><use href="#chat"/></svg></div><div><b>Awareness isn't the gap; a reminder and a reason are</b><span>People already know how to segregate.</span></div></div>
+      <div class="irow" data-s="1"><div class="ib wet"><svg class="ic"><use href="#recycle"/></svg></div><div><b>If the chain breaks later, people stop sorting</b><span>Seeing sorted waste tipped into one sack kills the habit. (Vishnu sir, Himanshu)</span></div></div>
+      <div class="irow" data-s="2"><div class="ib civic"><svg class="ic"><use href="#clock"/></svg></div><div><b>Habits need a fixed time, bin and reminder</b><span>Indore's predictable jingle vs Pune's "listen for the truck and guess". (Hitanshi)</span></div></div>
+    </div>
+    <div class="cycle" data-s="3">
+      <svg viewBox="0 0 700 300" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#E07A5F"/></marker></defs>
+        <path d="M 250 40 C 420 10 560 60 600 120" stroke="#E07A5F" stroke-width="4" fill="none" stroke-dasharray="10 7" marker-end="url(#ah)"/>
+        <path d="M 600 180 C 560 250 430 290 300 275" stroke="#E07A5F" stroke-width="4" fill="none" stroke-dasharray="10 7" marker-end="url(#ah)"/>
+        <path d="M 120 250 C 60 220 60 100 100 70" stroke="#E07A5F" stroke-width="4" fill="none" stroke-dasharray="10 7" marker-end="url(#ah)"/></svg>
+      <div class="cn" style="left:120px;top:0"><svg class="ic"><use href="#people"/></svg><b>Residents stop sorting</b>"Why bother if it gets mixed?"</div>
+      <div class="cn" style="right:0;top:110px"><svg class="ic"><use href="#bin"/></svg><b>Waste reaches PMC mixed</b>Pickers sort it by hand</div>
+      <div class="cn" style="left:150px;bottom:0"><svg class="ic"><use href="#building"/></svg><b>PMC doesn't improve service</b>"Why, if nobody sorts?"</div>
+      <div class="mid">Each side waits for the other to go first</div>
+    </div>
+  </div>
+  <div class="card" data-s="3" style="left:58%">Both sides wait for the other to act first. Neither is measured.</div>
+  <aside class="notes">On the board is the feeder point, where the safai karamcharis receive and sort the city's waste by hand. Waste told us the same story as traffic. People know how to segregate. (Click) They stop when they see their sorted waste tipped into one sack at pickup. (Click) And habits need a fixed time and a reminder: in Indore a predictable jingle tells people the truck is coming, while in Pune people listen for the truck and guess. (Click) Put together, this becomes a cycle, and it's the most important thing we found. Residents stop sorting, because "why bother if it all gets mixed?" So waste reaches PMC mixed, and the karamcharis sort it by hand at the feeder point. PMC sees that nobody sorts, so it doesn't invest in a better service. And because the service stays unpredictable, residents have even less reason to sort. Each side waits for the other to go first, and because nobody measures either side, the loop never breaks. The same loop exists on the road: riders bend the rules because enforcement feels unfair, and enforcement stays weak because riders bend the rules. Breaking this loop, by measuring both sides at once, is what our solutions are built around.</aside>
+</section>
+
+<!-- 8 · OBJECTIVES -->
+<section class="slide" id="s8">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>08 · Task</div><h1>Our objectives, and which gap each one answers</h1></div>
+  <div class="hmws">
+    <div class="hmw"><span class="tag t-police">Traffic · How might we</span><p>build mutual accountability between Pune's citizens, traffic police and civic bodies that holds whether or not anyone is watching?</p></div>
+    <div class="hmw"><span class="tag t-wet">Waste · How might we</span><p>balance the contributions of citizens and institutions so that neither waits on the other to act first?</p></div>
+  </div>
+  <div class="panel r objs" style="top:470px;width:860px;padding:22px 28px">
+    <table class="t spaced">
+      <tr><th style="width:32%">Gap</th><th>Our objective</th></tr>
+      <tr data-s="1"><td>1 · Adults ignored</td><td>Design for the situational, apologetic adult</td></tr>
+      <tr data-s="2"><td>2 · Studied apart</td><td>Measure both sides in one place</td></tr>
+      <tr data-s="3"><td>3 · One-way apps</td><td>Every complaint has an owner, a deadline and a reply</td></tr>
+      <tr data-s="4"><td>4 · Penalties alone</td><td>Certain, small, recoverable consequences, and rewards</td></tr>
+      <tr data-s="5"><td>5 · Predictable service</td><td>Make the state's service predictable first</td></tr>
+    </table>
+  </div>
+  <div class="card" data-s="5" style="left:30%">Every objective puts a duty on both sides, and makes both visible.</div>
+  <aside class="notes">These are our two How Might We statements. For traffic: how might we build mutual accountability between Pune's citizens, traffic police and civic bodies that holds whether or not anyone is watching? For waste: how might we balance the contributions of citizens and institutions so that neither waits on the other to act first? Each objective answers one of the five gaps. (Click) We design for the situational adult, which you'll see in the Driving Score and the society score. (Click) We measure both sides in one place: PMC's repair deadlines next to riders' scores, and PMC's own figures on the same tax bill. (Click) Every complaint gets an owner, a deadline and a reply, which is how the WhatsApp bot routes tickets. (Click) Consequences are certain, small and recoverable, with rewards: the score recovers every clean month, and good societies get a tax credit. (Click) And the state's service comes first: predictable pickup alerts, and challans only from officers on camera.</aside>
+</section>
+
+<!-- 9 · DEVELOPMENT -->
+<section class="slide" id="s8b">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>09 · Action</div><h1>Ideation: 362 ideas, sorted by leverage</h1></div>
+  <div class="ideas">
+    <div class="ideacol"><div class="big"><b>202</b> traffic ideas</div><div class="lev"><span>Events 37</span><span>Patterns 73</span><span>Structure 65</span><span>Mental models 27</span></div>
+      <div class="media stack" style="position:relative;height:610px"><img src="media/img/ideas-mobility.png" alt="Traffic ideas sorted on the leverage points model"><div class="cap">FigJam: traffic ideas on the leverage-points lever</div></div></div>
+    <div class="ideacol"><div class="big"><b>160</b> waste ideas</div><div class="lev"><span>Events 42</span><span>Patterns 48</span><span>Structure 54</span><span>Mental models 16</span></div>
+      <div class="media stack" style="position:relative;height:610px"><img src="media/img/ideas-waste.png" alt="Waste ideas sorted on the leverage points model"><div class="cap">FigJam: waste ideas on the leverage-points lever</div></div></div>
+  </div>
+  <div class="card">Each idea scored on reach 0.4 · feasibility 0.2 · convenience 0.15 · cost 0.15 · time 0.1</div>
+  <aside class="notes">We generated 362 ideas: 202 for traffic and 160 for waste. We sorted every idea on the leverage-points model from systems thinking. On the left of the lever are events, quick visible fixes like a sign or a camera; then patterns, like reminders and feedback; then structure, the rules and who is responsible; and on the far right, mental models, how people think. The further right, the harder the change but the longer it lasts. Most of our ideas sat in patterns and structure. We then scored each idea, weighting reach to citizens the most at 0.4, then feasibility, convenience, cost and time to prototype. Our final solutions combine high-scoring pattern ideas, like alerts and scores, with one structural change in each track: the Driving Score on the licence, and the tax credit on the bill.</aside>
+</section>
+
+<section class="slide" id="s9">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>10 · Action</div><h1>Solution development: two prongs, and how the interviews changed them</h1></div>
+  <div class="panel" style="left:72px;right:72px;top:236px;padding:22px 28px">
+    <p style="font-size:21px;margin:0 0 14px">Each track has a <span class="tag t-citizen">citizen-facing</span> and an <span class="tag t-police">enforcement-facing</span> prong.</p>
+    <div class="ba">
+      <div class="hd"></div><div class="hd">First version</div><div class="hd"></div><div class="hd">Changed to</div><div class="hd">Because we heard</div>
+      <div data-s="0"><div class="ib citizen"><svg class="ic"><use href="#score"/></svg></div></div><div class="old" data-s="0">Licence penalty points</div><div class="arr" data-s="0">→</div><div class="new" data-s="0">Driving Score 300–900 that recovers and rewards</div><div class="why" data-s="0">"Only takes away; nothing to gain"</div>
+      <div data-s="0"><div class="ib citizen"><svg class="ic"><use href="#person"/></svg></div></div><div class="old" data-s="0">Challan to vehicle owner</div><div class="arr" data-s="0">→</div><div class="new" data-s="0">15-day driver nomination</div><div class="why" data-s="0">"The rider learns nothing"</div>
+      <div data-s="0"><div class="ib police"><svg class="ic"><use href="#bodycam"/></svg></div></div><div class="old" data-s="0">More police on the road</div><div class="arr" data-s="0">→</div><div class="new" data-s="0">Zone-numbered, geofenced body cams</div><div class="why" data-s="0">Presence isn't action; outcomes negotiable</div>
+      <div data-s="0"><div class="ib police"><svg class="ic"><use href="#shield"/></svg></div></div><div class="old" data-s="0">New police oversight cell</div><div class="arr" data-s="0">→</div><div class="new" data-s="0">SOP v1.1 in the existing chain of command</div><div class="why" data-s="0">New posts are hard to approve</div>
+      <div data-s="1"><div class="ib wet"><svg class="ic"><use href="#cart"/></svg></div></div><div class="old" data-s="1">Picker reports on an app</div><div class="arr" data-s="1">→</div><div class="new" data-s="1">3-button GPS tag on the cart + SMS</div><div class="why" data-s="1">Pickers don't have smartphones</div>
+      <div data-s="1"><div class="ib civic"><svg class="ic"><use href="#bill"/></svg></div></div><div class="old" data-s="1">Credit into a society fund</div><div class="arr" data-s="1">→</div><div class="new" data-s="1">Half the cleanliness tax off every flat's bill</div><div class="why" data-s="1">A fund is too indirect to feel</div>
+      <div data-s="1"><div class="ib data"><svg class="ic"><use href="#chat"/></svg></div></div><div class="old" data-s="1">Daily alerts to every resident</div><div class="arr" data-s="1">→</div><div class="new" data-s="1">Daily alerts to housekeeping; residents get exceptions</div><div class="why" data-s="1">Notification fatigue</div>
+    </div>
+  </div>
+  <div class="card" data-s="1">Interviews turned penalties into a score you can recover, and apps into tools people already use.</div>
+  <aside class="notes">Every track has two prongs: one facing citizens and one facing the people who enforce or deliver the service. Then the interviews changed our first versions. On traffic: licence points that only take away became a Driving Score that also rewards and recovers. Challans to the owner became a 15-day driver nomination. "More police" became zone-numbered body cams, and a new oversight cell became an SOP inside the existing chain of command. (Click) On waste: an app for pickers became three buttons on a cart, because pickers don't have smartphones. A society fund became a credit on every flat's own bill, because people feel their own bill. And daily alerts to every resident became alerts to housekeeping, with residents told only about exceptions.</aside>
+</section>
+
+<!-- 10 · ECOSYSTEM -->
+<section class="slide" id="s10a">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>11 · Action</div><h1>Ecosystem, traffic: who gives what to whom</h1></div>
+  <div class="legend flowleg"><div class="h">What each line means</div>
+    <div><svg width="60" height="12"><line x1="2" y1="6" x2="58" y2="6" stroke="#3E8E4E" stroke-width="4"/></svg>Rules and policy</div>
+    <div><svg width="60" height="12"><line x1="2" y1="6" x2="58" y2="6" stroke="#C98A12" stroke-width="4" stroke-dasharray="10 6"/></svg>Data</div>
+    <div><svg width="60" height="12"><line x1="2" y1="6" x2="58" y2="6" stroke="#8A4FC4" stroke-width="4" stroke-dasharray="3 6"/></svg>Money</div>
+    <div><svg width="60" height="12"><line x1="2" y1="6" x2="58" y2="6" stroke="#D2552E" stroke-width="4" stroke-dasharray="16 6"/></svg>A service or action</div>
+    <div class="dim" style="font-size:15px;margin-top:4px">Arrows point from who gives to who receives</div></div>
+  <div class="card" data-only="0"><b>1 · On the road.</b> The control room gives police their zones and SOP; police give the rider a recorded stop.</div><div class="card" data-only="1"><b>2 · The record.</b> The challan and footage go to Parivahan, which feeds the RTO, which renews or retests the rider.</div><div class="card" data-only="2"><b>3 · The reward.</b> The score sets the rider's insurance premium and fuel cashback.</div><div class="card" data-only="3"><b>4 · The state's side.</b> Crash data shows PMC the hotspots; PMC owes the road a repair in 72 hours.</div><div class="card" data-only="4">Every actor gives something and gets something back.</div>
+  <aside class="notes">Here is the traffic ecosystem. Each colour is one kind of exchange, and each arrow points from who gives to who receives. We'll build it one chain at a time. First, on the road: the control room gives traffic police their duty zones and the SOP. Police give riders a recorded stop. (Click) Second, the record: police send the challan and footage to the Parivahan system. Parivahan turns that into a Driving Score, which goes to the RTO for licence renewal or a retest. (Click) Third, the reward: the score also goes to insurers, who price the rider's premium and fuel cashback. (Click) Fourth, the state's side: the same data shows PMC where crashes and potholes cluster, and PMC owes the road a repair within 72 hours. (Click) Put together, every actor gives something and gets something back, and every actor, including the state, is measured.</aside>
+</section>
+
+<!-- 11a · TRAFFIC SYSTEM -->
+<section class="slide" id="s10b">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>12 · Action</div><h1>Ecosystem, waste: who gives what to whom</h1></div>
+  <div class="legend flowleg"><div class="h">What each line means</div>
+    <div><svg width="60" height="12"><line x1="2" y1="6" x2="58" y2="6" stroke="#3E8E4E" stroke-width="4"/></svg>Rules and policy</div>
+    <div><svg width="60" height="12"><line x1="2" y1="6" x2="58" y2="6" stroke="#C98A12" stroke-width="4" stroke-dasharray="10 6"/></svg>Data</div>
+    <div><svg width="60" height="12"><line x1="2" y1="6" x2="58" y2="6" stroke="#8A4FC4" stroke-width="4" stroke-dasharray="3 6"/></svg>Money</div>
+    <div><svg width="60" height="12"><line x1="2" y1="6" x2="58" y2="6" stroke="#D2552E" stroke-width="4" stroke-dasharray="16 6"/></svg>A service or action</div>
+    <div class="dim" style="font-size:15px;margin-top:4px">Arrows point from who gives to who receives</div></div>
+  <div class="card" data-only="0"><b>1 · The hand-over.</b> The society hands sorted bins to the picker, who takes them to the feeder point.</div><div class="card" data-only="1"><b>2 · The record.</b> The cart sends GPS and button presses to PMC; residents get alerts and their score, and complain back.</div><div class="card" data-only="2"><b>3 · The reward.</b> PMC sets the credit rule; the ward puts the credit on the bill and the picker gets a bonus.</div><div class="card" data-only="3">Residents, pickers and PMC each give something, and each is measured.</div>
+  <aside class="notes">And the waste ecosystem. The society hands sorted bins to the SWaCH picker, who takes sorted waste to the feeder point where the karamcharis work. (Click) The picker's cart sends GPS and the three button presses to PMC's bot, which sends residents alerts and the monthly score, and receives their complaints. (Click) PMC sets the credit rule for the ward office, which puts the tax credit on the society's bill, and PMC pays the picker a bonus when the society's score improves. (Click) So residents, pickers and PMC each give something, and each is measured.</aside>
+</section>
+
+<section class="slide" id="s11a">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>13 · Result · Traffic angle</div><h1>The traffic system, following one rider</h1></div>
+  <div class="panel r" style="top:170px;width:560px;font-size:21px">
+    <p><b>Shalini Joshi, 45.</b> Rides a scooter for the school drop. The scooter is registered to her husband, Prakash.</p>
+    <ul>
+      <li><span class="tag t-data">Citizen</span>The challan reaches the person who rode, and changes her <b>Driving Score</b>.</li>
+      <li><span class="tag t-police">Police</span>Every stop is on a <b>body cam</b>; only an officer on camera can challan.</li>
+    </ul>
+  </div>
+  <div class="stages" style="grid-template-columns:repeat(6,1fr)"><div class="sg"><div class="ib citizen"><svg class="ic"><use href="#signal"/></svg></div><span class="n">1</span>Rider jumps<br>the signal</div><div class="sg"><div class="ib data"><svg class="ic"><use href="#camera"/></svg></div><span class="n">2</span>Junction camera<br>reads the plate</div><div class="sg"><div class="ib data"><svg class="ic"><use href="#bill"/></svg></div><span class="n">3</span>E-challan to<br>the owner</div><div class="sg"><div class="ib citizen"><svg class="ic"><use href="#person"/></svg></div><span class="n">4</span>Owner names the<br>driver in 15 days</div><div class="sg"><div class="ib data"><svg class="ic"><use href="#score"/></svg></div><span class="n">5</span>Driving Score<br>−60</div><div class="sg"><div class="ib citizen"><svg class="ic"><use href="#shield"/></svg></div><span class="n">6</span>Insurance, renewal,<br>fuel cashback</div></div>
+  <aside class="notes">We'll follow Shalini, a 45-year-old mother who rides a scooter for the school drop. Watch the dot. One: she rides through a red light. Two: the junction camera reads the plate. Three: the e-challan goes to the vehicle's owner, her husband Prakash. Four: he names her as the driver within 15 days. Five: her Driving Score drops by 60. Six: that score shows up in her insurance, her licence renewal and her fuel cashback. This is where the theories from our literature review come in. Ajzen tells us people follow a rule when they believe the consequence is certain, so every challan now reaches the right person, every time. Bandura tells us people copy what they see go unpunished, so enforcement has to be visible and fair. And Kohlberg tells us that understanding why a rule matters makes behaviour last, which is why the portal explains every challan.</aside>
+</section>
+
+<!-- 11b · BODY CAMS -->
+<section class="slide" id="s11b">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>14 · Result · Traffic angle · Police</div><h1>Body cams: numbered by zone, and recorded on every stop</h1></div>
+  <div class="panel r" style="top:190px;width:700px" data-upto="0">
+    <ul>
+      <li><b>Zone-numbered cameras.</b> An officer reports to his duty zone and collects that zone's camera: <b>BWC-Z3-07</b> is Zone 3, camera 7.</li>
+      <li><b>Geofenced.</b> The camera works only inside its zone, so it can't be used off duty or outside the posting. A recording already running continues across a zone line, and the crossing is logged.</li>
+      <li><b>Shared across shifts</b> at the zone dock: Pune needs ~447 cameras, not one per officer.</li>
+    </ul>
+  </div>
+  <div class="panel r" data-s="1" style="top:190px;width:760px;font-size:22px;padding:22px 28px"><b>SOP v1.1, 21 pages:</b> notification on every stop · privacy pauses need a reason code · upload at end of duty · review by AI flags + ~10% sample through the existing chain · <b>no new posts</b>.<br><span class="dim">Delhi HC, 7 Oct 2026: no body cam SOP exists; Centre to decide on one within 6 months.</span></div>
+  <div class="card" data-only="0">The camera follows the duty roster, not the officer's pocket.</div>
+  <aside class="notes">The first change is for officers. Zone 3 is shaded grey and Zone 4 blue. Cameras are numbered by zone: an officer collects the camera for the zone he's posted to, and it only works inside that zone. Watch the officer: inside Zone 3 his camera records; the moment he crosses into Zone 4, it locks. That stops cameras being used off duty or outside an officer's posting, and ties every recording to a place and a duty roster. (Click) Only an officer wearing a body cam can issue a challan. Every stop is recorded, the licence is scanned on camera, and footage is reviewed. This protects honest officers from false complaints and removes the room to negotiate, which is Bandura's point: fair enforcement that people can see becomes the norm. We wrote a 21-page SOP that works inside the existing chain of command, with no new posts. This is timely: in October 2026 the Delhi High Court noted that no body cam SOP exists and asked the Centre to decide on framing one within six months. Our SOP is a draft of exactly that, for Pune.</aside>
+</section>
+
+<!-- 11c · PARIVAHAN -->
+<section class="slide" id="s11c">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>15 · Result · Traffic angle · Citizen</div><h1>The Driving Score on the Parivahan portal</h1></div>
+  <div class="panel l" style="top:190px;width:600px">
+    <h3>Shalini's red light</h3>
+    <ol style="font-size:21px">
+      <li>Junction camera reads the plate.</li>
+      <li>Notice goes to Prakash, the owner.</li>
+      <li>He names Shalini within 15 days.</li>
+      <li>Her second slip this year: <b>−60</b>, on her licence, not his.</li>
+    </ol>
+    <h3 style="margin-top:24px">Then she recovers</h3>
+    <div class="recov"><div class="cal"><span>+10</span><span>+10</span><span>+10</span><span>+10</span><span>+10</span><span>+10</span><span>+10</span></div>
+      <div class="rbar"><i></i></div><div class="rlab"><span>585 · Yellow</span><span>655 · Green</span></div></div>
+    <p class="dim" style="font-size:18px;margin-top:8px">Every clean month adds 10 points back: 7 months to Green.</p>
+  </div>
+  <div class="frame live" data-s="1" style="right:56px;top:170px;width:1160px;height:800px">
+    <div class="bar"><i></i><i></i><i></i><span>Parivahan Portal · prototype</span><button class="fs" type="button">⛶ Full screen</button></div>
+    <div class="vp"><iframe data-src="prototypes/parivahan/index.html#home" title="Parivahan Portal prototype" style="width:1440px;height:950px;transform:scale(.8)"></iframe></div>
+  </div>
+  <aside class="notes">When Shalini jumps a signal, the junction camera reads the plate, and the notice goes to her husband Prakash, who owns the scooter. He names her within 15 days, and because it's her second slip this year, the full 60 points come off her licence, not his. But it isn't permanent: every clean month adds ten points back, so seven clean months take her from 585 in Yellow to 655, back in Green. A score that can recover is what keeps it fair for situational rule breakers like her. (Click) This is the website she sees. Demo: click Demo login and choose Shalini Joshi. Her dashboard shows her score and zone. Open Challans and Score: there's a tab for challans as the driver, and one for her vehicles. Open the signal-jumping challan: she can pay, name the driver, or appeal, and see the evidence. Then open Learn and the "Signal jumping" card: how you get caught and how to avoid it next time. If her score ever falls into Red, the Retest tab takes her through six steps back to a score of 500.</aside>
+</section>
+
+<!-- 11d · INSURANCE -->
+<section class="slide" id="s11d">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>16 · Result · Traffic angle · Citizen</div><h1>Where the score is felt: insurance, renewal, fuel and road tax</h1></div>
+  <div class="panel l" style="top:260px;width:560px;font-size:21px">
+    <h3>Own-damage premium by zone</h3>
+    <div class="coins">
+      <div class="col"><span>Gold −20%</span><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="col"><span>Green</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="col"><span>Yellow +25%</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="col"><span>Red +50%</span><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <ul style="margin-top:18px">
+      <li><b>Renewal:</b> one click for Gold; offline practical for Red.</li>
+      <li><b>Fuel:</b> ₹2/L cashback for Gold. Reward only: a surcharge would hit low-income riders hardest.</li>
+      <li><b>New vehicle:</b> road tax −1 to +2 points by zone.</li>
+    </ul>
+  </div>
+  <div class="frame live" style="right:56px;top:170px;width:1160px;height:800px">
+    <div class="bar"><i></i><i></i><i></i><span>Score-linked insurance bill · prototype</span><button class="fs" type="button">⛶ Full screen</button></div>
+    <div class="vp"><iframe data-src="prototypes/insurance-bill.html" title="Insurance bill prototype" style="width:860px;height:593px;transform:scale(1.349)"></iframe></div>
+  </div>
+  <aside class="notes">The score only matters if it shows up somewhere people feel it. The biggest one is insurance: the same policy costs less in Gold and more in Yellow or Red. (Switch Gold → Green → Yellow → Red on the bill.) Fuel is reward-only, because charging more at the pump hits low-income riders hardest.</aside>
+</section>
+
+<!-- 12a · WASTE SYSTEM -->
+<section class="slide" id="s12a">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>17 · Result · Waste angle</div><h1>The waste system, following one society</h1></div>
+  <div class="panel r" style="top:170px;width:560px;font-size:21px">
+    <p><b>Meera, Baner.</b> Lives in an apartment society. Her house help does the hand-over to the SWaCH picker.</p>
+    <ul>
+      <li><span class="tag t-data">Bot</span>A PMC WhatsApp number for alerts, "which bin?", complaints and the monthly score.</li>
+      <li><span class="tag t-wet">Picker</span>GPS tag on the cart; three buttons at each gate. No smartphone needed.</li>
+      <li><span class="tag t-civic">PMC</span>Its own figures on the same bill: pickups on time, complaints closed, waste processed.</li>
+    </ul>
+  </div>
+  <div class="stages" style="grid-template-columns:repeat(6,1fr)"><div class="sg"><div class="ib wet"><svg class="ic"><use href="#cart"/></svg></div><span class="n">1</span>GPS cart enters<br>the zone</div><div class="sg"><div class="ib data"><svg class="ic"><use href="#chat"/></svg></div><span class="n">2</span>Alert to<br>housekeeping</div><div class="sg"><div class="ib wet"><svg class="ic"><use href="#check"/></svg></div><span class="n">3</span>Picker presses<br>✓ / ↩ / ✕</div><div class="sg"><div class="ib wet"><svg class="ic"><use href="#recycle"/></svg></div><span class="n">4</span>Sorted waste to<br>the feeder point</div><div class="sg"><div class="ib data"><svg class="ic"><use href="#score"/></svg></div><span class="n">5</span>Society monthly<br>score</div><div class="sg"><div class="ib civic"><svg class="ic"><use href="#bill"/></svg></div><span class="n">6</span>Credit on the<br>tax bill</div></div>
+  <aside class="notes">We'll follow Meera, who lives in a society in Baner. Watch the dot. One: the picker's cart enters the society's zone, and its GPS triggers the bot. Two: housekeeping gets a WhatsApp alert, about ten minutes before the picker arrives. Three: at the gate, the picker presses one of three buttons: sorted, bag returned, or not handed over. Four: sorted waste goes on, kept separate, to the feeder point where the karamcharis work. Five: the daily presses add up to the society's monthly score. Six: a good score becomes a credit on every flat's tax bill. This builds a habit the way our research said habits form: a fixed time, a reminder, and a visible reason.</aside>
+</section>
+
+<!-- 12b · BOT -->
+<section class="slide" id="s12b">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>18 · Result · Waste angle</div><h1>The PMC WhatsApp bot</h1></div>
+  <div class="frame live" style="left:72px;right:72px;top:180px;height:820px">
+    <div class="bar"><i></i><i></i><i></i><span>PMC WhatsApp bot · prototype</span><button class="fs" type="button">⛶ Full screen</button></div>
+    <div class="vp"><iframe data-src="prototypes/pmc-whatsapp-bot-prototype.html" title="WhatsApp bot prototype" style="width:2060px;height:920px;transform:scale(.86)"></iframe></div>
+  </div>
+  <aside class="notes">Demo: start as Meera. Register by scanning the QR on the tax bill, which links the flat and the house help. Then trigger the system event "cart enters the zone": the bot sends "Picker arriving in about 10 minutes", automatically from the cart's GPS. Next, a returned bag: the message names the floor, never the flat. Then a missed pickup: it becomes a ticket with a number, routed to whoever owns that stage, and closed with a reply. Switch to Lata, the picker: she has three buttons on the cart and gets her route by SMS in Marathi, so she needs no smartphone. Finally, the monthly message shows the society's score alongside PMC's own performance.</aside>
+</section>
+
+<!-- 12c · BILL -->
+<section class="slide" id="s12c">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>19 · Result · Waste angle</div><h1>The property-tax bill</h1></div>
+  <div class="frame live" style="right:56px;top:170px;width:1160px;height:840px">
+    <div class="bar"><i></i><i></i><i></i><span>PMC property-tax bill · redesign</span><button class="fs" type="button">⛶ Full screen</button></div>
+    <div class="vp"><iframe data-src="prototypes/pmc-property-tax-bill-redesign.html" title="Property-tax bill prototype" style="width:800px;height:557px;transform:scale(1.45)"></iframe></div>
+  </div>
+  <div class="panel" style="left:64px;top:170px;width:620px;font-size:21px">
+    <ul>
+      <li>Society score <b>85% or more</b> for the year → <b>half the cleanliness tax</b> off every flat: <s>₹9,309</s> <b>₹9,208</b>.</li>
+      <li><b>Safeguard:</b> if PMC misses its on-time target, the society keeps the credit anyway.</li>
+      <li>PMC's own figures on the same bill: pickups on time, complaints closed, waste processed.</li>
+    </ul>
+  </div>
+  <div class="panel" data-s="1" style="left:64px;top:452px;width:620px;height:558px;background:transparent;box-shadow:none">
+    <h3>280 flats × ₹101 = ₹28,280 back</h3>
+  </div>
+  <aside class="notes">If the society keeps its score above 85 percent for the year, half the cleanliness tax comes off every flat's bill. And if PMC misses its own on-time target, the society keeps the credit anyway, so residents are never punished for PMC's failures. On the same bill, PMC shows its own numbers: pickups on time, complaints resolved, waste processed. Because the score is per society, neighbours nudge each other, which is the social-norm effect Bandura describes. (Click) For a 280-flat society, that's ₹28,280 a year.</aside>
+</section>
+
+<!-- 13 · LIMITATIONS -->
+<section class="slide" id="s13a">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>20 · Summary</div><h1>Limitations and feasibility: the traffic angle</h1></div>
+  <div class="panel" style="left:72px;right:72px;top:200px;padding:22px 28px">
+    <table class="t" style="font-size:20px">
+      <tr><th style="width:17%">Area</th><th style="width:43%">Limitation</th><th>What we'd do</th></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#gavel"/></svg>Legal</span></td><td>The score and the insurance link need state and central rules, and IRDAI alignment</td><td>Pilot a "shadow score" first: visible, no consequences</td></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#rupee"/></svg>Cost</span></td><td>Body cams cost ~₹3.5 cr in year 1, ₹1.25 cr a year after; storage costs more than the cameras</td><td>A 3-zone pilot for ~₹41 lakh; record at 720p, keep 60 days</td></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#geofence"/></svg>Geofence</span></td><td>Chases across zone lines; GPS drift at the edges; mid-shift redeployment</td><td>Running recordings continue and are logged; ~100 m buffer</td></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#scales"/></svg>Fairness</span></td><td>Gig and delivery riders depend on their licence</td><td>An open question: a work-hours permit during suspension</td></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#lock"/></svg>Privacy</span></td><td>Recording citizens at every stop</td><td>DPDP Act, logged access, retention limits, no face recognition</td></tr>
+    </table>
+  </div>
+  <div class="card">The enforcement side is ready to pilot; the score needs rule changes.</div>
+  <aside class="notes">Starting with traffic. The biggest limit is legal: the Driving Score and the link to insurance need state and central rule changes and IRDAI alignment, so we'd begin with a shadow score that people can see but that has no consequences yet. Body cams are the most expensive part: about ₹3.5 crore in year one city-wide, and storing footage costs more than the cameras, so we'd start with a three-zone pilot at about ₹41 lakh. Geofencing has edge cases, like a chase across a zone line, which the SOP handles by letting a running recording continue. Gig riders depend on their licence, which is still an open question.</aside>
+</section>
+
+<!-- 14 · DISCIPLINES -->
+<section class="slide" id="s13b">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>21 · Summary</div><h1>Limitations and feasibility: the waste angle</h1></div>
+  <div class="panel" style="left:72px;right:72px;top:200px;padding:22px 28px">
+    <table class="t" style="font-size:20px">
+      <tr><th style="width:17%">Area</th><th style="width:43%">Limitation</th><th>What we'd do</th></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#data"/></svg>Data</span></td><td>PMC's tax records don't link flats to societies and pickup routes</td><td>Map one ward first; this is the biggest hidden effort</td></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#warn"/></svg>Picker pressure</span></td><td>Pickers may be pushed to mark every bag as sorted</td><td>Random ward checks, a dispute button, rotating checkers</td></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#return"/></svg>Returned bags</span></td><td>Rejected bags could be dumped in plots and drains</td><td>Every society keeps a holding area; bags go with the next pickup</td></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#lock"/></svg>Consent</span></td><td>Tracking pickers with GPS</td><td>Consent from SWaCH and the KKPKP union; GPS for alerts, never punishment</td></tr>
+      <tr><td><span style="display:flex;gap:10px;align-items:center"><svg class="ic"><use href="#gavel"/></svg>Policy</span></td><td>The tax credit needs a council decision; owners, not tenants, get it</td><td>Show a mock credit on the bill first; societies can pass it on</td></tr>
+    </table>
+  </div>
+  <div class="card">Most risks are about adoption and data, not whether people will respond.</div>
+  <aside class="notes">And waste. The biggest hidden effort is data: PMC's tax records don't yet link each flat to its society and pickup route, so we'd map one ward first. Pickers might be pressured to mark everything as sorted, so we'd add random checks and a dispute button. Rejected bags could be dumped, so every society needs a holding area. Tracking pickers needs consent from SWaCH and their union, and the location is used only for alerts. And the tax credit needs a council decision.</aside>
+</section>
+
+<section class="slide" id="s14">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>22 · Summary</div><h1>How six disciplines shaped the solution</h1></div>
+  <div class="disc">
+    <div class="d"><div class="irow" style="align-items:center;margin-bottom:8px"><div class="ib citizen"><svg class="ic"><use href="#brain"/></svg></div><div><h4>Psychology</h4><div class="team" style="margin:0">Adrija · Dhavani · Lavanya · Siya</div></div></div>The situational rule breaker; planned behaviour and social learning; a score that recovers; certainty over severity.</div>
+    <div class="d"><div class="irow" style="align-items:center;margin-bottom:8px"><div class="ib data"><svg class="ic"><use href="#code"/></svg></div><div><h4>CS, Data &amp; Analytics</h4><div class="team" style="margin:0">Chahat · Navreet · Anoushka</div></div></div>Parivahan portal, bot architecture and costs, GPS tag logic, score maths, idea scoring, the body cam budget.</div>
+    <div class="d"><div class="irow" style="align-items:center;margin-bottom:8px"><div class="ib civic"><svg class="ic"><use href="#pencil"/></svg></div><div><h4>Experience Design</h4><div class="team" style="margin:0">Navreet · Tanvee</div></div></div>Journey and ecosystem maps, leverage points, bot and bill flows, storyboards, this deck.</div>
+    <div class="d"><div class="irow" style="align-items:center;margin-bottom:8px"><div class="ib wet"><svg class="ic"><use href="#megaphone"/></svg></div><div><h4>Digital Marketing</h4><div class="team" style="margin:0">Adrija · Anoushka · Lavanya · Tanvee</div></div></div>Onboarding: QR on bills, notice boards, school programmes; WhatsApp as the channel.</div>
+    <div class="d"><div class="irow" style="align-items:center;margin-bottom:8px"><div class="ib police"><svg class="ic"><use href="#idcard"/></svg></div><div><h4>HR</h4><div class="team" style="margin:0">Dhavani</div></div></div>The body cam SOP: roles in the existing chain, training, supervision, appraisal, complaints; the picker bonus.</div>
+    <div class="d"><div class="irow" style="align-items:center;margin-bottom:8px"><div class="ib dry"><svg class="ic"><use href="#spark"/></svg></div><div><h4>Advertising &amp; Branding</h4><div class="team" style="margin:0">Siya</div></div></div>Messages that explain a rule instead of "raising awareness"; both bills as communication; the Learn cards.</div>
+  </div>
+  <div class="card">Each part of the solution came from a different discipline.</div>
+  <aside class="notes">No single discipline could have built this. Psychology told us who could change and why. Design gave us the maps. CS and analytics built the prototypes and the scoring. HR wrote the SOP for officers. Digital marketing and branding made sure the message explains instead of lecturing, on channels people already use.</aside>
+</section>
+
+<!-- 15 · CLOSE -->
+<section class="slide" id="s15">
+  <div class="ttl"><div class="eyebrow"><span class="chip"></span>23 · Summary</div><h1>Next: a pilot in one ward and three zones</h1></div>
+  <div class="legend" data-upto="0" style="top:200px;bottom:auto;width:520px;font-size:19px">
+    <div class="h">Pilot, 6 months</div>
+    <div><b>Waste:</b> one Baner ward, ~20 societies</div>
+    <div><b>Traffic:</b> 3 zones, 42 body cams, a shadow score</div>
+    <div class="h" style="margin-top:12px">What we'd measure</div>
+    <div>Segregation rate · missed pickups · complaint time</div>
+    <div>Repeat violations · appeals · complaints against officers</div>
+    <div class="h" style="margin-top:12px">Key</div>
+    <div><span class="sw" style="background:var(--citizen)"></span>Citizens <span class="sw" style="background:var(--police);margin-left:12px"></span>Police <span class="sw" style="background:var(--civic);margin-left:12px"></span>PMC / RTO</div>
+    <div><span class="sw" style="background:var(--data)"></span>Data &amp; routes <span class="sw" style="background:var(--wet);margin-left:12px"></span>Wet <span class="sw" style="background:var(--dry);margin-left:12px"></span>Dry</div>
+    <div class="dim" style="font-size:15px;margin-top:8px;letter-spacing:.14em">NOT TO SCALE · GROUP 34</div>
+  </div>
+  <div class="card" data-upto="0">Civic behaviour changes when both sides are measured and visible.</div><div class="card" data-s="1">Thank you! We're happy to take questions.</div>
+  <aside class="notes">To sum up: people already know the rules. What's missing is certainty and fairness on both sides. We'd test this in one ward and three junction zones. Thank you, we're happy to take questions. (Click) And everyone on the board says goodbye.</aside>
+</section>
+
+<div id="blank"></div>
+<div id="prog"></div>
+<div id="hud"></div>
+<div id="help"></div>
+<div id="notes"></div>
+</div>
+<script type="module" src="js/deck.js"></script>
+</body>
+</html>

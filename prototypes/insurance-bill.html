@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Score-Linked Car Policy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: printed A4 policy pages (794 x 1123 px) stacked on a grey viewer, scaled down to fit narrow screens.
+   Deliberately single light theme: it imitates a printed PDF. */
+:root{
+  --viewer:#D9DCE1; --paper:#FFFFFF; --ink:#22262B; --label:#5C636B; --line:#E3E6EA; --panel:#F5F6F8;
+  --brand:#0B6E79; --brand-dark:#084F57; --mint:#EAF6F0; --sky:#E4F3FA; --sky-line:#9ACBE3;
+  --red:#C8393B; --yellow:#C98F00; --green:#2B8A50; --gold:#A77E1F;
+  --red-soft:#FCECEC; --yellow-soft:#FDF4DC; --green-soft:#E6F4EB; --gold-soft:#F7F0DD;
+  --font:'Inter',Arial,Helvetica,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--viewer);color:var(--ink);font-family:var(--font);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--viewer)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--viewer);padding-block:10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;font-size:13px;color:#4A5058}
+.seg{display:flex;background:#fff;border:1px solid #C5CAD1;border-radius:6px;overflow:hidden}
+.seg button{font:600 12px var(--font);border:0;border-right:1px solid #C5CAD1;background:#fff;color:var(--ink);padding:6px 12px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.note{font-size:12px;color:#5A6068}
+.pages{display:flex;flex-direction:column;align-items:center;gap:20px}
+.fit{width:100%;display:flex;justify-content:center}
+.page{width:794px;min-height:1123px;background:var(--paper);box-shadow:0 1px 4px rgba(0,0,0,.18);padding:34px 40px 28px;
+  display:flex;flex-direction:column;gap:14px;font-size:10.5px;line-height:1.45;position:relative;flex:none}
+/* page furniture */
+.ph{display:flex;justify-content:space-between;align-items:flex-start}
+.logo{display:flex;align-items:center;gap:8px;font:700 19px var(--font);color:var(--brand-dark);letter-spacing:-.01em}
+.logo svg{width:28px;height:28px}
+.logo small{display:block;font:500 8.5px var(--font);color:var(--label);letter-spacing:.02em}
+.qrbox{display:flex;align-items:center;gap:8px;font-size:9px;color:var(--label);text-align:right}
+.qr{width:54px;height:54px}
+.gstin{font-size:11px;color:var(--ink)}
+.pfoot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:8.5px;color:#8A9098;border-top:1px solid var(--line);padding-top:8px}
+h1{font:600 15px var(--font);margin:0}
+h2{font:600 14px var(--font);margin:0}
+h3{font:600 11.5px var(--font);margin:0}
+.sub{font-size:11.5px;color:var(--ink)}
+.panel{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.panel .head{background:var(--mint);padding:8px 14px;font:600 12px var(--font);display:flex;align-items:center;gap:8px}
+.panel .body{padding:10px 14px}
+.muted{color:var(--label)}
+.num{font-variant-numeric:tabular-nums}
+.sect{color:var(--brand);font:600 11px var(--font);margin:6px 0 2px}
+/* page 1 top */
+.top{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:10px}
+.carbox{background:var(--panel);border-radius:8px;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-content:center}
+.carbox span{display:block;font-size:9.5px;color:var(--label)}
+.carbox b{font-size:10.5px;font-weight:700}
+.datebox{background:var(--sky);border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10px}
+.cal{width:86px;border:1.5px solid var(--sky-line);border-radius:6px;background:#fff;text-align:center;overflow:hidden}
+.cal .y{font-size:10px;color:#3D8FB8;border-bottom:1px solid var(--sky-line);padding:2px 0}
+.cal .d{font:600 22px var(--font);color:#3D8FB8;line-height:1.1;padding-top:3px}
+.cal .m{font-size:11px;color:#3D8FB8;padding-bottom:4px}
+.cal.end{border-color:var(--brand)}
+.cal.end .y{background:var(--brand);color:#fff;border-color:var(--brand)}
+.cal.end .d,.cal.end .m{color:var(--brand)}
+/* score panel */
+.score{display:grid;grid-template-columns:190px 1fr 150px;gap:16px;align-items:center}
+.gauge{width:190px;height:auto;display:block}
+.gauge text{font-size:9px;fill:var(--label);font-family:var(--font)}
+.scorenum{font:700 30px var(--font);letter-spacing:-.02em;line-height:1}
+.chip{display:inline-block;font:700 9px var(--font);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--zc);color:#fff;vertical-align:middle;margin-left:6px}
+.save{font:600 12px var(--font);margin:6px 0 2px}
+.verify{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:8.5px;color:var(--label);border-left:1px solid var(--line);padding-left:12px}
+.verify .qr{width:66px;height:66px}
+.trend{width:100%;height:auto;display:block}
+.trend text{font-size:8.5px;fill:var(--label);font-family:var(--font)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.mini .k{font:600 9px var(--font);letter-spacing:.05em;text-transform:uppercase;color:var(--label)}
+.mini.z{border-color:var(--zc);background:var(--zsoft)}
+.tip{display:grid;grid-template-columns:auto auto 1fr;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:10.5px}
+.tip .t{font:700 11px var(--font);color:var(--brand);line-height:1.1;text-transform:uppercase}
+/* key-value rows */
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:10px}
+.kv span{color:var(--label)}
+.kv b{font-weight:500;text-align:right}
+/* premium */
+.prem{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.pr{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:10px}
+.pr.h{font-weight:700;padding-top:2px}
+.pr.b{font-weight:700}
+.pr.sub2{color:var(--label)}
+.pr.ds{background:var(--zsoft);border-left:3px solid var(--zc);padding-left:6px;padding-right:6px;margin:2px 0}
+.pr.ds small{display:block;font:600 7.5px var(--font);letter-spacing:.06em;text-transform:uppercase;color:var(--zc)}
+.pr.net{font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:7px}
+.totals{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.totals .pr{padding:5px 0}
+.totals .pr.grand{font-weight:700;font-size:10.5px}
+.delta{font-size:9.5px;font-weight:600}
+.legal{font-size:10px;font-weight:600}
+.sign{align-self:flex-end;text-align:center;font-size:8.5px;color:var(--label);display:flex;flex-direction:column;align-items:center;gap:2px}
+.sign .sig{font:italic 600 18px Georgia,serif;color:#3A4A6B;transform:rotate(-6deg)}
+/* tables */
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:10px}
+th{background:var(--mint);font-weight:600;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.sets td{background:var(--zsoft)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+td.r,th.r{text-align:right}
+tr.here td{background:var(--zsoft);font-weight:600}
+ul{margin:4px 0 0;padding-left:16px}
+li{margin:3px 0}
+.wm{position:absolute;right:40px;top:12px;font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:#A3A9B0}
+@media (prefers-reduced-motion:no-preference){.needle{transition:transform .5s ease}}
+</style>
+</head>
+<body><div style="position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#111827;color:#fff;padding:8px 12px;font:12px/1.4 Arial,sans-serif;text-align:center">Student design prototype (IMP 2026, Group 34). Not an official Government of India, Parivahan or PMC service. All data is dummy.</div>
+<div class="bar" role="group" aria-label="Preview this policy for a driving score zone">
+  <span>Preview for a policy in:</span>
+  <div class="seg" id="seg">
+    <button type="button" data-z="gold" aria-pressed="true">Gold</button>
+    <button type="button" data-z="green" aria-pressed="false">Green</button>
+    <button type="button" data-z="yellow" aria-pressed="false">Yellow</button>
+    <button type="button" data-z="red" aria-pressed="false">Red</button>
+  </div>
+  <span class="note">IMP student prototype · fictional insurer · dummy data</span>
+</div>
+
+<div class="pages" id="pages">
+
+<!-- PAGE 1 -->
+<div class="fit"><section class="page" aria-label="Page 1">
+  <span class="wm">Prototype · not a real policy</span>
+  <div class="ph">
+    <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 L25 7 V14 C25 20 20 24.5 14 26 C8 24.5 3 20 3 14 V7 Z" fill="var(--brand)"/><path d="M9 14.5 l3.5 3.5 L19.5 10.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>SURAKSHA<small>GENERAL INSURANCE</small></div></div>
+    <div class="qrbox"><span>Scan to get<br>digital copy &nbsp;›</span><svg class="qr" viewBox="0 0 25 25" data-seed="11"></svg></div>
+  </div>
+  <div><h1>Comprehensive Plan</h1><div class="sub">Policy Number: SGI/PNQ/2026/004127</div></div>
+
+  <div class="top">
+    <div class="carbox">
+      <div><span>Car</span><b>Hyundai i20 Sportz</b></div>
+      <div><span>Reg. no.</span><b>MH12RT4821</b></div>
+      <div><span>Car Owner</span><b>RIYA MEHTA</b></div>
+      <div><span>Insured Value</span><b>₹ 5,20,000</b></div>
+    </div>
+    <div class="datebox">Policy Starts<div class="cal"><div class="y">2026</div><div class="d">20</div><div class="m">September</div></div></div>
+    <div class="datebox">Policy Expires<div class="cal end"><div class="y">2027</div><div class="d">19</div><div class="m">September</div></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="head">Your Driving Score <span class="muted" style="font-weight:400">· used to price this policy</span></div>
+    <div class="body" style="display:flex;flex-direction:column;gap:10px">
+      <div class="score">
+        <svg class="gauge" viewBox="-22 0 344 180" role="img" aria-label="Driving score gauge">
+          <g id="arcs"></g><g id="ticks"></g>
+          <g class="needle" id="needle" style="transform-origin:150px 150px"><line x1="150" y1="150" x2="62" y2="150" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/></g>
+          <circle cx="150" cy="150" r="10" fill="var(--ink)"/>
+        </svg>
+        <div>
+          <div><span class="scorenum num" id="scoreNum">812</span><span class="chip" id="zoneChip">Gold</span></div>
+          <div class="save" id="callout">Your driving saved you ₹642 on this policy.</div>
+          <div class="muted" id="setby">Bracket set by Riya Mehta, the lowest score among the regular drivers on this policy.</div>
+        </div>
+        <div class="verify"><svg class="qr" viewBox="0 0 25 25" data-seed="29"></svg><span>Verified by Parivahan<br><b style="color:var(--ink)">07 Sep 2026, 16:54</b><br>Scan to confirm the zone used</span></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:4px">Score over the last 12 months</h3>
+        <svg class="trend" id="trend" viewBox="0 0 700 120" role="img" aria-label="Driving score trend"></svg>
+        <div class="muted" style="font-size:9px">Circles mark months with a confirmed challan. Those months earn no +10.</div>
+      </div>
+      <div class="pair">
+        <div class="mini"><div class="k">No Claim Bonus · 50%</div><b>Rewards you for not claiming.</b> Five claim-free years. Applies to Own Damage only and moves with you to your next car.</div>
+        <div class="mini z"><div class="k" id="dsLabel">Driving Score · Gold</div><b>Rewards you for driving safely.</b> <span id="dsText"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="body">
+      <h2 style="margin-bottom:4px">Plan Coverages</h2>
+      <div class="muted">This is a comprehensive plan that covers damage to your car and third-party liability for one year. Coverages, exclusions and the claims process are unchanged by your driving score.</div>
+      <div class="sect">Own Damage</div>
+      <div class="kv"><span>Accident, fire, theft, calamities</span><b>Covered up to the insured value</b></div>
+      <div class="sect">Third Party</div>
+      <div class="kv"><span>Third party liability</span><b>Person: unlimited · Property: up to ₹7.5 lakh</b></div>
+      <div class="sect">Addons Selected</div>
+      <div class="kv"><span>Non-electrical accessories cover · Roadside assistance and key protect</span><b>1 year</b></div>
+    </div>
+  </div>
+
+  <div class="tip"><span aria-hidden="true">💡</span><span class="t">Quick<br>tip</span><span id="tip1"></span></div>
+  <div class="pfoot"><span>Suraksha General Insurance Ltd. (fictional)</span><span>Page 1 of 4</span></div>
+</section></div>
+
+<!-- PAGE 2 -->
+<div class="fit"><section class="page" aria-label="Page 2">
+  <span class="wm">Prototype · not a real policy</span>
+  <div class="ph">
+    <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 L25 7 V14 C25 20 20 24.5 14 26 C8 24.5 3 20 3 14 V7 Z" fill="var(--brand)"/><path d="M9 14.5 l3.5 3.5 L19.5 10.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>SURAKSHA<small>GENERAL INSURANCE</small></div></div>
+    <div class="gstin">GSTIN: 27XXXXX0000X1ZX</div>
+  </div>
+  <div><h1>Car &amp; Premium details (Private Car Package Policy)</h1><div class="sub">Certificate of insurance cum policy schedule</div></div>
+
+  <div class="panel">
+    <div class="head">Car &amp; car owner details</div>
+    <div class="body kv2">
+      <div>
+        <div class="kv"><span>Registration number</span><b>MH12RT4821</b></div>
+        <div class="kv"><span>Reg. Authority name</span><b>MH-12</b></div>
+        <div class="kv"><span>Car</span><b>Hyundai i20</b></div>
+        <div class="kv"><span>Variant</span><b>Sportz</b></div>
+        <div class="kv"><span>Registration year</span><b>2019</b></div>
+        <div class="kv"><span>Engine CC / Fuel type</span><b>1197 / Petrol</b></div>
+      </div>
+      <div>
+        <div class="kv"><span>Name</span><b>RIYA MEHTA</b></div>
+        <div class="kv"><span>Phone number</span><b>98******41</b></div>
+        <div class="kv"><span>Pincode</span><b>411038</b></div>
+        <div class="kv"><span>Place of supply</span><b>Maharashtra</b></div>
+        <div class="kv"><span>Driving Score zone</span><b id="zoneKv">Gold (812)</b></div>
+        <div class="kv"><span>Score checked</span><b>07 Sep 2026, 16:54</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="head">What you paid – Comprehensive Plan</div>
+    <div class="body">
+      <div class="prem">
+        <div id="colA"></div>
+        <div id="colB"></div>
+      </div>
+      <div class="totals" id="totals"></div>
+      <div class="delta" id="delta" style="text-align:right;margin-top:4px"></div>
+    </div>
+  </div>
+
+  <div class="muted">Basic Third Party is the tariff set by IRDAI and is the same for every car of this engine size. The safe-driver credit and the Traffic Violation Premium are the new score-based lines. Your driving score never affects whether a claim is paid.</div>
+  <div class="legal">Previous policy document is required in case of a claim within 30 days of the policy start date.</div>
+  <div>Reverse Charge – Not applicable</div>
+  <div class="sign"><span class="sig">R. Kulkarni</span><span>For Suraksha General Insurance Ltd.<br>Constituted Attorney</span></div>
+  <div class="pfoot"><span>Suraksha General Insurance Ltd. (fictional)</span><span>Page 2 of 4</span></div>
+</section></div>
+
+<!-- PAGE 3 -->
+<div class="fit"><section class="page" aria-label="Page 3">
+  <span class="wm">Prototype · not a real policy</span>
+  <div class="ph">
+    <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 L25 7 V14 C25 20 20 24.5 14 26 C8 24.5 3 20 3 14 V7 Z" fill="var(--brand)"/><path d="M9 14.5 l3.5 3.5 L19.5 10.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>SURAKSHA<small>GENERAL INSURANCE</small></div></div>
+  </div>
+  <div><h1>Drivers on this policy</h1><div class="sub">Every regular driver is declared. The lowest zone among them sets the price.</div></div>
+
+  <div class="panel">
+    <table>
+      <thead><tr><th>Name</th><th>Relation</th><th>Licence no.</th><th>Zone</th><th class="r">Sets the price</th></tr></thead>
+      <tbody id="drivers"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <div class="head">What we received from Parivahan</div>
+    <div class="body">
+      <div class="kv"><span>Each driver's zone (Gold, Green, Yellow or Red)</span><b>Received</b></div>
+      <div class="kv"><span>Score number of the driver who sets the price</span><b>Received</b></div>
+      <div class="kv"><span>Challan details, locations, dates</span><b>Not shared with insurers</b></div>
+      <div class="muted" style="margin-top:4px">Drivers can see that we checked their zone in Parivahan › Privacy centre.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="body">
+      <h3>If someone not on this list drives often</h3>
+      <ul>
+        <li>Add them in the app before they drive.</li>
+        <li>If an undeclared regular driver causes an accident, any injured person is still paid in full.</li>
+        <li>We recover the premium difference and a penalty from the owner.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip"><span aria-hidden="true">💡</span><span class="t">Quick<br>tip</span><span>Learner drivers with a valid learner's licence can drive with a licensed driver beside them. They do not set the price.</span></div>
+  <div class="pfoot"><span>Suraksha General Insurance Ltd. (fictional)</span><span>Page 3 of 4</span></div>
+</section></div>
+
+<!-- PAGE 4 -->
+<div class="fit"><section class="page" aria-label="Page 4">
+  <span class="wm">Prototype · not a real policy</span>
+  <div class="ph">
+    <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 L25 7 V14 C25 20 20 24.5 14 26 C8 24.5 3 20 3 14 V7 Z" fill="var(--brand)"/><path d="M9 14.5 l3.5 3.5 L19.5 10.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>SURAKSHA<small>GENERAL INSURANCE</small></div></div>
+  </div>
+  <div><h1>Next renewal preview</h1><div class="sub">What this policy would cost next year in each zone, with the same car and cover.</div></div>
+
+  <div class="panel">
+    <table>
+      <thead><tr><th>Zone</th><th>Score</th><th>Own Damage</th><th>Third Party section</th><th class="r">Total premium</th></tr></thead>
+      <tbody id="strip"></tbody>
+    </table>
+  </div>
+
+  <div class="pair">
+    <div class="panel"><div class="head">What moves your score up</div><div class="body"><ul>
+      <li>+10 for every month without a challan</li>
+      <li>+5 a month once you are above 800</li>
+      <li>+25 once a year for a voluntary refresher course</li>
+      <li>Gold needs 800+, 24 clean months in a row and a licence at least 3 years old</li></ul></div></div>
+    <div class="panel"><div class="head">What moves it down</div><div class="body"><ul>
+      <li>Paperwork, parking, PUC: −10</li>
+      <li>Helmet, seatbelt, triple riding: −30</li>
+      <li>Red light, wrong side, phone: −60</li>
+      <li>Rash driving, heavy speeding: −120</li>
+      <li>Drunk driving: −250 and immediate suspension</li></ul></div></div>
+  </div>
+
+  <div class="panel"><div class="body">
+    <h3>Things to know</h3>
+    <ul>
+      <li>Your score changes only after a challan is confirmed: after the 15-day window to name the driver or appeal.</li>
+      <li>The zone used is the one on the day your renewal is quoted. Changes during the year affect your next renewal, not this one.</li>
+      <li>You can dispute your score in Parivahan. Corrections are made within 15 days and we re-price if needed.</li>
+    </ul>
+  </div></div>
+
+  <div class="tip"><span aria-hidden="true">💡</span><span class="t">Quick<br>tip</span><span>Check your score, what changed and who checked it in Parivahan › My Driving Score.</span></div>
+  <div class="pfoot"><span>Suraksha General Insurance Ltd. (fictional)</span><span>Page 4 of 4</span></div>
+</section></div>
+
+</div>
+
+<script>
+const BASE={basicOD:2022,ncb:1011,addons:[['Non Electrical Accessories Cover',52],['Roadside Assistance & Key Protect',299]],tp:3416,pa:799};
+const Z={
+  gold:{label:'Gold',score:812,od:-0.20,tpCredit:0.10,tvp:0,range:'800–900',
+    drivers:[['Riya Mehta','Owner','MH12 2015 00XXXXX','gold'],['Arjun Mehta','Brother','MH12 2017 00XXXXX','gold']],setBy:0,
+    trend:[712,722,732,742,752,762,772,782,792,802,807,812],ch:[],
+    ds:'No challans in 24 months: Own Damage −20% and a 10% safe-driver credit on Third Party.',
+    tip:'Stay challan-free and you keep Gold at your next renewal, saving about ₹640 again.'},
+  green:{label:'Green',score:702,od:0,tpCredit:0,tvp:0,range:'650–799',
+    drivers:[['Riya Mehta','Owner','MH12 2015 00XXXXX','green'],['Arjun Mehta','Brother','MH12 2017 00XXXXX','green']],setBy:1,
+    trend:[672,682,692,702,672,682,692,702,712,722,692,702],ch:[4,10],
+    ds:'Green is the standard price, with no score adjustment either way.',
+    tip:'Ten clean months take this policy to 800. Gold would save about ₹640 a year.'},
+  yellow:{label:'Yellow',score:590,od:0.25,tpCredit:0,tvp:750,range:'500–649',
+    drivers:[['Riya Mehta','Owner','MH12 2015 00XXXXX','green'],['Arjun Mehta','Brother','MH12 2017 00XXXXX','yellow']],setBy:1,
+    trend:[690,700,710,650,660,670,610,620,560,570,580,590],ch:[3,6,8],
+    ds:'Yellow adds 25% to Own Damage and a ₹750 Traffic Violation Premium.',
+    tip:'Six clean months bring this policy back to Green and save about ₹1,180 at renewal.'},
+  red:{label:'Red',score:540,od:0.50,tpCredit:0,tvp:2000,range:'suspended in last 12 months',
+    drivers:[['Riya Mehta','Owner','MH12 2015 00XXXXX','green'],['Arjun Mehta','Brother','MH12 2017 00XXXXX','red']],setBy:1,
+    trend:[650,660,600,610,550,560,470,500,510,520,530,540],ch:[2,4,6],susp:6,
+    ds:'A driver on this policy was suspended in the last 12 months. Red applies for one renewal: +50% Own Damage and a ₹2,000 Traffic Violation Premium.',
+    tip:'Red applies for one renewal only. A clean year moves this policy back to the zone the drivers are in.'}
+};
+const months=['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+const rs=n=>(n<0?'-':'')+'₹ '+Math.abs(n).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const rs0=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const zc=z=>({gold:'--gold',green:'--green',yellow:'--yellow',red:'--red'})[z];
+function calc(z){
+  const d=Z[z],odBase=BASE.basicOD-BASE.ncb,adj=Math.round(odBase*d.od),addons=BASE.addons.reduce((s,a)=>s+a[1],0);
+  const A=odBase+adj+addons,credit=-Math.round(BASE.tp*d.tpCredit),B=BASE.tp+credit+d.tvp+BASE.pa,net=A+B,half=Math.round(net*0.09);
+  return{adj,credit,A,B,net,half,total:net+2*half};
+}
+const GREEN=calc('green').total;
+const a=s=>Math.PI+(s-300)/600*Math.PI,pt=(s,r)=>[150+r*Math.cos(a(s)),150+r*Math.sin(a(s))];
+(function(){const r=118;
+  document.getElementById('arcs').innerHTML=[[300,500,'--red'],[500,650,'--yellow'],[650,800,'--green'],[800,900,'--gold']].map(([s1,s2,c])=>{const p1=pt(s1+1,r),p2=pt(s2-1,r);return `<path d="M${p1[0]} ${p1[1]} A${r} ${r} 0 0 1 ${p2[0]} ${p2[1]}" fill="none" stroke="var(${c})" stroke-width="26"/>`}).join('');
+  document.getElementById('ticks').innerHTML=[300,500,650,800,900].map(s=>{const p=pt(s,148);return `<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" style="font-size:14px">${s}</text>`}).join('');
+  document.querySelectorAll('svg.qr').forEach(svg=>{let seed=+svg.dataset.seed,s='';const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+    const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#111"/>`;
+    for(let i=0;i<25;i++)for(let j=0;j<25;j++){const f=(i<8&&j<8)||(i>16&&j<8)||(i<8&&j>16);if(!f&&rnd()>.52)s+=`<rect x="${i}" y="${j}" width="1" height="1" fill="#111"/>`}
+    svg.innerHTML=`<rect width="25" height="25" fill="#fff"/>`+s+fin(0,0)+fin(18,0)+fin(0,18);});
+})();
+function trend(d,col){
+  const W=700,H=120,l=34,r=10,t=8,b=18,lo=450,hi=900,x=i=>l+i*(W-l-r)/11,y=v=>t+(hi-v)/(hi-lo)*(H-t-b);let g='';
+  [500,650,800].forEach(v=>g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="${l-5}" y="${y(v)+3}" text-anchor="end">${v}</text>`);
+  const p=d.trend.map((v,i)=>[x(i),y(v)]);
+  g+=`<path d="M${p.map(q=>q.join(' ')).join(' L')} L${x(11)} ${H-b} L${x(0)} ${H-b}Z" fill="${col}" opacity=".12"/><polyline points="${p.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  d.ch.forEach(i=>g+=`<circle cx="${p[i][0]}" cy="${p[i][1]}" r="4" fill="#fff" stroke="var(--red)" stroke-width="2"/>`);
+  if(d.susp!=null)g+=`<text x="${p[d.susp][0]+8}" y="${p[d.susp][1]+4}" fill="var(--red)">suspended 7 days</text>`;
+  g+=`<circle cx="${p[11][0]}" cy="${p[11][1]}" r="4" fill="${col}"/>`;
+  months.forEach((m,i)=>g+=`<text x="${x(i)}" y="${H-4}" text-anchor="middle">${m}</text>`);
+  document.getElementById('trend').innerHTML=g;
+}
+const pr=(l,v,c='',tag='')=>`<div class="pr ${c}"><span>${tag?`<small>${tag}</small>`:''}${l}</span><span class="num">${v}</span></div>`;
+function render(z){
+  const d=Z[z],c=calc(z),col=`var(${zc(z)})`,root=document.documentElement.style;
+  root.setProperty('--zc',col);root.setProperty('--zsoft',`var(${zc(z)}-soft)`);
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===z));
+  document.getElementById('scoreNum').textContent=d.score;
+  document.getElementById('zoneChip').outerHTML=z==='red'
+    ?`<span id="zoneChip"><span class="chip" style="background:var(--yellow)">Yellow zone</span><span class="chip" style="background:var(--red)">Red pricing</span></span>`
+    :`<span class="chip" id="zoneChip">${d.label}</span>`;
+  const diff=c.total-GREEN;
+  document.getElementById('callout').textContent=diff<0?`Your driving saved you ${rs0(-diff)} on this policy.`:diff>0?`Driving score added ${rs0(diff)} to this policy.`:'Standard price: no score adjustment.';
+  document.getElementById('callout').style.color=diff<0?'var(--green)':diff>0?'var(--red)':'var(--ink)';
+  document.getElementById('setby').textContent=`Bracket set by ${d.drivers[d.setBy][0]}, the lowest score among the regular drivers on this policy.`+(z==='red'?' His licence was suspended for 7 days in April and he came back at 500, so his score is Yellow again. Red pricing applies for one renewal after any suspension.':'');
+  document.getElementById('dsLabel').textContent='Driving Score · '+d.label;
+  document.getElementById('dsText').textContent=d.ds;
+  document.getElementById('tip1').textContent=d.tip;
+  document.getElementById('zoneKv').textContent=z==='red'?`Yellow (${d.score}) · Red pricing`:`${d.label} (${d.score})`;
+  document.getElementById('dsLabel').textContent=z==='red'?'Driving Score · Red pricing':'Driving Score · '+d.label;
+  document.getElementById('needle').style.transform=`rotate(${(d.score-300)/600*180}deg)`;
+  trend(d,col);
+  const pct=Math.round(d.od*100);
+  document.getElementById('colA').innerHTML=pr('Own Damage Premium (A)','','h')+pr('Basic Own Damage',rs(BASE.basicOD),'b')+pr('NCB Discount (50%)',rs(-BASE.ncb),'sub2')+
+    pr(`Driving Score adjustment (${z==='red'?'Red pricing':d.label}${pct?(pct>0?' +':' ')+pct+'%':''})`,rs(c.adj),'ds','Driving score')+
+    pr('Addon(s) Premium','','h')+BASE.addons.map(x=>pr(x[0],rs(x[1]),'sub2')).join('')+pr('Net Own Damage Premium (A)',rs(c.A),'net');
+  document.getElementById('colB').innerHTML=pr('Liability Premium (B)','','h')+pr('Basic Third Party',rs(BASE.tp),'b')+
+    pr('Safe-driver credit'+(d.tpCredit?` (Gold −${d.tpCredit*100}%)`:''),rs(c.credit),'ds','Driving score')+
+    pr('Traffic Violation Premium',rs(d.tvp),'ds','Driving score')+
+    pr('Addon(s) Premium','','h')+pr('Compulsory Personal Accident Cover',rs(BASE.pa),'sub2')+pr('Net Liability Premium (B)',rs(c.B),'net');
+  document.getElementById('totals').innerHTML=pr('Total Package Premium (A+B)',rs(c.net),'sub2')+pr('SGST (9%)',rs(c.half),'sub2')+pr('CGST (9%)',rs(c.half),'sub2')+pr('Total Premium',rs(c.total),'grand');
+  const de=document.getElementById('delta');de.textContent=diff===0?'Same as the standard (Green) price':diff<0?`${rs0(-diff)} less than the standard (Green) price`:`${rs0(diff)} more than the standard (Green) price`;
+  de.style.color=diff<0?'var(--green)':diff>0?'var(--red)':'var(--label)';
+  document.getElementById('drivers').innerHTML=d.drivers.map((r,i)=>`<tr class="${i===d.setBy?'sets':''}"><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="num">${r[2]}</td><td><span class="dot" style="background:var(${zc(r[3])})"></span>${r[3][0].toUpperCase()+r[3].slice(1)}</td><td class="r">${i===d.setBy?'Yes':'—'}</td></tr>`).join('');
+  document.getElementById('strip').innerHTML=['gold','green','yellow','red'].map(k=>{const q=calc(k),D=Z[k],p=Math.round(D.od*100);
+    return `<tr class="${k===z?'here':''}"><td><span class="dot" style="background:var(${zc(k)})"></span>${D.label}${k===z?' · you are here':''}</td><td>${D.range}</td><td>${p?(p>0?'+':'')+p+'%':'Standard'}</td><td>${D.tpCredit?'−10% credit':D.tvp?'+₹'+D.tvp.toLocaleString('en-IN')+' TVP':'Standard'}</td><td class="r num">${rs(q.total)}</td></tr>`}).join('');
+  try{localStorage.setItem('bill-zone',z)}catch(e){}
+}
+function fit(){const w=document.getElementById('pages').clientWidth,s=Math.min(1,w/794);
+  document.querySelectorAll('.page').forEach(p=>{p.style.zoom=s<1?s:''});}
+window.addEventListener('resize',fit);fit();
+document.getElementById('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)render(b.dataset.z)});
+let start='gold';try{start=localStorage.getItem('bill-zone')||'gold'}catch(e){}
+render(Z[start]?start:'gold');
+</script>
+</body>
+</html>
