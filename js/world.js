@@ -1,5 +1,6 @@
 // The Pune board: one isometric diorama that every slide moves around.
 // x runs screen down-right, y screen down-left, z up. Board is 44 × 44 units.
+import { drawWasteCity, drawTrafficCity, WASTE, TRAFFIC, coin } from './cities.js';
 import { Iso, tri, mix, hex, clamp, lerp, seg, ss, eo, eio, back, hash, TAU, person, pin, ring, haloText, cutLine, ICON } from './engine.js';
 
 // ---------- colour: one hue per meaning ----------
@@ -13,8 +14,8 @@ export const HUE = {
   ink: '#231A2C',
 };
 export const T = Object.fromEntries(Object.entries(HUE).map(([k, v]) => [k, tri(v)]));
-const NEUTRAL = { board: tri('#F8F2E6', .3, .1), asphalt: '#8E8780', asphaltDark: '#7C756E', stone: tri('#CEC6B8'), car: ['#D8D0C3', '#C4BBAD', '#A39A8C'], shrub: tri('#C9B98E'), soil: tri('#A98462'), clay: tri('#C9A67E'), pipe: tri('#B8AFA2') };
-const CARS = ['#D6CEC1', '#BEB5A8', '#E7E0D3', '#A9A196', '#CFC4B0'].map(c => tri(c));
+export const NEUTRAL = { board: tri('#F8F2E6', .3, .1), asphalt: '#8E8780', asphaltDark: '#7C756E', stone: tri('#CEC6B8'), car: ['#D8D0C3', '#C4BBAD', '#A39A8C'], shrub: tri('#C9B98E'), soil: tri('#A98462'), clay: tri('#C9A67E'), pipe: tri('#B8AFA2') };
+export const CARS = ['#D6CEC1', '#BEB5A8', '#E7E0D3', '#A9A196', '#CFC4B0'].map(c => tri(c));
 
 // ---------- places ----------
 export const P = {
@@ -79,26 +80,26 @@ function sub(pts, u) { const L = polyLen(pts) * clamp(u), out = [pts[0]]; let ac
 const keepIf = (iso, S, id) => { iso.keep = !!(S.keep && S.keep.has(id)); };
 
 // ---------- vehicles ----------
-function car(iso, x, y, rot, t3, len = 2.2) {
+export function car(iso, x, y, rot, t3, len = 2.2) {
   iso.push(x, y, 0, rot);
   iso.box(-len / 2, -.55, .15, len, 1.1, .55, t3);
   iso.box(-len * .25, -.48, .7, len * .5, .96, .42, t3.map(c => hex(mix(c, '#FFF7E6', .25))));
   iso.pop();
 }
-function scooter(iso, x, y, rot, t3, rider) {
+export function scooter(iso, x, y, rot, t3, rider) {
   iso.push(x, y, 0, rot);
   iso.box(-.55, -.2, .18, 1.1, .4, .32, t3);
   iso.box(.35, -.12, .5, .18, .24, .5, t3);
   iso.pop();
   if (rider) iso.bill(x, y, .55, (g) => person(g, { h: 1.6, body: rider, hair: '#2E2230', skin: '#B97B55' }), { r: 2 });
 }
-function truck(iso, x, y, rot, t3) {
+export function truck(iso, x, y, rot, t3) {
   iso.push(x, y, 0, rot);
   iso.box(-1.8, -.7, .15, 2.6, 1.4, 1.3, t3);
   iso.box(.9, -.65, .15, .9, 1.3, 1, t3.map(c => hex(mix(c, '#FFF7E6', .3))));
   iso.pop();
 }
-function cart(iso, x, y, rot, S, t) {
+export function cart(iso, x, y, rot, S, t) {
   iso.push(x, y, 0, rot);
   iso.box(-.8, -.45, .3, .8, .9, .6, T.wet);
   iso.box(0, -.45, .3, .8, .9, .6, T.dry);
@@ -111,11 +112,11 @@ function cart(iso, x, y, rot, S, t) {
 }
 
 // ---------- buildings ----------
-function sign(iso, txt, x, y, z, o = {}) { iso.text3(txt, x, y, z, { plane: o.plane || 'xz', size: o.size || 1.1, tri: o.tri || ['#FBF4E6', '#E9DDC5', '#D2C2A4'], extrude: .05, weight: 600, track: 8, bias: 30 }); }
+export function sign(iso, txt, x, y, z, o = {}) { iso.text3(txt, x, y, z, { plane: o.plane || 'xz', size: o.size || 1.1, tri: o.tri || ['#FBF4E6', '#E9DDC5', '#D2C2A4'], extrude: .05, weight: 600, track: 8, bias: 30 }); }
 function windows(iso, b, rows, cols, col) {
   return (I) => { };
 }
-function building(iso, x, y, w, d, h, t3, o = {}) {
+export function building(iso, x, y, w, d, h, t3, o = {}) {
   iso.box(x, y, 0, w, d, h, t3, { decal: o.win ? (I, B) => { // windows on the two visible faces
     const g = I.g, wc = I.col(o.winColor || '#FBF4E6', .85);
     for (let r = 0; r < o.win; r++) for (let c = 0; c < Math.floor(w / 1.4); c++) { const z0 = 1 + r * (h - 1.5) / o.win, x0 = x + .5 + c * 1.4; const q = [[x0, y + d, z0], [x0 + .7, y + d, z0], [x0 + .7, y + d, z0 + .6], [x0, y + d, z0 + .6]].map(p => I.L(...p)); I.poly(q, wc); }
@@ -125,7 +126,11 @@ function building(iso, x, y, w, d, h, t3, o = {}) {
 }
 
 // ---------- the board ----------
+export const CITY = { waste: WASTE, traffic: TRAFFIC };
 export function drawBoard(iso, t, S) {
+  if (S.city === 'waste') return drawWasteCity(iso, t, S);
+  if (S.city === 'traffic') return drawTrafficCity(iso, t, S);
+  if (S.city === 'none') return;
   const a = S.a;
   iso.desat = S.desat || 0;
   // slab with strata on the two front faces
@@ -287,7 +292,7 @@ export function drawOverlays(iso, t, S, now) {
     g.save(); g.font = '700 22px Jost'; const w = g.measureText(txt).width + 28, h = 40, bx = px - w / 2, by = py - h - 18 + bob;
     g.fillStyle = '#FFFFFF'; g.strokeStyle = HUE.ink; g.lineWidth = 2.5; g.beginPath(); g.roundRect(bx, by, w, h, 20); g.moveTo(px - 8, by + h); g.lineTo(px, by + h + 14); g.lineTo(px + 8, by + h); g.fill(); g.stroke();
     g.fillStyle = '#FFFFFF'; g.fillRect(px - 7, by + h - 3, 14, 4); g.fillStyle = HUE.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, px, by + h / 2 + 1); g.restore(); }); }
-  const g = iso.g, a = S.a;
+  const g = iso.g, a = S.a, CD = CITY[S.city];
   // routes
   for (const r of S.routes || []) {
     const R = ROUTES[r.id]; if (!R) continue; const u = r.u;
@@ -306,15 +311,15 @@ export function drawOverlays(iso, t, S, now) {
     const col = { policy: '#3E8E4E', data: '#C98A12', money: '#8A4FC4', service: '#D2552E' };
     const dash = { policy: [], data: [14, 8], money: [3, 7], service: [22, 8] };
     const bez = (s1, m, s2, q) => [(1 - q) * (1 - q) * s1[0] + 2 * (1 - q) * q * m[0] + q * q * s2[0], (1 - q) * (1 - q) * s1[1] + 2 * (1 - q) * q * m[1] + q * q * s2[1]];
-    const F = FLOWS[S.flowSet] || [];
+    const F = (CD ? CD.FLOWS : FLOWS)[S.flowSet] || [];
     const fs = S.flowStep ?? 99, fk = S.flowK ?? 1; let ci = 0; const LBL = [];
-    F.forEach(([A, B, kind, label, bend, gr = 0, lt = .5], i) => { if (fs < 99 && gr > fs) return; const curr = fs >= 99 || gr === fs; const k = curr ? clamp(a.flows * (fs >= 99 ? 1 : fk) * 1.8 - (ci++) * .25) : 1; if (k <= 0) return; const showLab = curr && fs < 99; const s1 = iso.P(A[0], A[1], 2.5), s2 = iso.P(B[0], B[1], 2.5); const m = [(s1[0] + s2[0]) / 2, (s1[1] + s2[1]) / 2 + (bend ?? -60)]; const e = eo(k), N = 30;
+    F.forEach(([A, B, kind, label, bend, gr = 0, lt = .5], i) => { if (fs < 99 && gr > fs) return; const curr = fs >= 99 || gr === fs; const k = curr ? (fs >= 99 ? clamp(a.flows * 2) : clamp(a.flows * fk * 1.8 - (ci++) * .25)) : 1; if (k <= 0) return; const showLab = curr && fs < 99; const s1 = iso.P(A[0], A[1], 2.5), s2 = iso.P(B[0], B[1], 2.5); const m = [(s1[0] + s2[0]) / 2, (s1[1] + s2[1]) / 2 + (bend ?? -60)]; const e = eo(k), N = 30;
       g.save(); g.globalAlpha = curr ? 1 : .22; g.strokeStyle = col[kind]; g.lineWidth = curr ? 5 : 4; g.lineCap = 'round'; g.setLineDash(dash[kind]); g.lineDashOffset = -t * 30; g.beginPath(); g.moveTo(...s1); for (let j = 1; j <= N * e * .94; j++) g.lineTo(...bez(s1, m, s2, j / N)); g.stroke(); g.setLineDash([]);
       if (k > .9) { const p1 = bez(s1, m, s2, .9), p2 = bez(s1, m, s2, .97), ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]); g.fillStyle = col[kind]; g.beginPath(); g.moveTo(p2[0] + Math.cos(ang) * 6, p2[1] + Math.sin(ang) * 6); g.lineTo(p2[0] - Math.cos(ang - .45) * 18, p2[1] - Math.sin(ang - .45) * 18); g.lineTo(p2[0] - Math.cos(ang + .45) * 18, p2[1] - Math.sin(ang + .45) * 18); g.closePath(); g.fill();
         if (!showLab) { g.restore(); return; } LBL.push({ s1, m, s2, lt, label, c: col[kind] }); g.restore(); return; const [lx, ly] = bez(s1, m, s2, lt); g.font = '600 22px Jost'; const w = g.measureText(label).width + 26; g.fillStyle = '#FFFFFF'; g.strokeStyle = col[kind]; g.lineWidth = 2.5; g.beginPath(); g.roundRect(lx - w / 2, ly - 18, w, 36, 18); g.fill(); g.stroke(); g.fillStyle = HUE.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, lx, ly + 1); }
       g.restore(); });
     const RECTS = [];
-    (ENTITIES[S.flowSet] || []).forEach(([P0, name, z, off = [0, 0]]) => { let [px, py] = iso.P(P0[0], P0[1], z + 1.2); px += off[0]; py += off[1]; g.save(); g.globalAlpha = clamp(a.flows * 2); g.font = '700 18px Jost'; g.letterSpacing = '2px'; const w = g.measureText(name).width + 26; g.fillStyle = HUE.ink; g.beginPath(); g.roundRect(px - w / 2, py - 32, w, 30, 5); g.fill(); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, px, py - 16); g.restore(); RECTS.push([px - w / 2 - 6, py - 38, w + 12, 42]); });
+    ((CD ? CD.ENTITIES : ENTITIES)[S.flowSet] || []).forEach(([P0, name, z, off = [0, 0]]) => { let [px, py] = iso.P(P0[0], P0[1], z + 1.2); px += off[0]; py += off[1]; g.save(); g.globalAlpha = clamp(a.flows * 2); g.font = '700 18px Jost'; g.letterSpacing = '2px'; const w = g.measureText(name).width + 26; g.fillStyle = HUE.ink; g.beginPath(); g.roundRect(px - w / 2, py - 32, w, 30, 5); g.fill(); g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, px, py - 16); g.restore(); RECTS.push([px - w / 2 - 6, py - 38, w + 12, 42]); });
     const hit = (r) => RECTS.some(q => r[0] < q[0] + q[2] && r[0] + r[2] > q[0] && r[1] < q[1] + q[3] && r[1] + r[3] > q[1]);
     LBL.forEach(L => { g.save(); g.font = '600 22px Jost'; const w = g.measureText(L.label).width + 26, h = 36; let best = null;
       outer: for (const dt of [0, -.1, .1, -.2, .2, -.3, .3]) for (const dy of [0, -44, 44, -88, 88]) { const t2 = Math.min(.9, Math.max(.1, L.lt + dt)); const [x, y] = bez(L.s1, L.m, L.s2, t2); const r = [x - w / 2, y - h / 2 + dy, w, h]; if (!hit(r)) { best = r; break outer; } }
@@ -322,6 +327,12 @@ export function drawOverlays(iso, t, S, now) {
       RECTS.push([best[0] - 4, best[1] - 4, best[2] + 8, best[3] + 8]);
       g.fillStyle = '#FFFFFF'; g.strokeStyle = L.c; g.lineWidth = 2.5; g.beginPath(); g.roundRect(best[0], best[1], w, h, 18); g.fill(); g.stroke(); g.fillStyle = HUE.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L.label, best[0] + w / 2, best[1] + h / 2 + 1); g.restore(); });
   }
+  // chat bubbles (story steps): [x, y, z, text, colour]
+  for (const b of S.bubbles || []) { const k = clamp((now - (S._stepT ?? 0) - (b[5] ?? .4)) / .5); if (k <= 0) continue; const [px, py] = iso.P(b[0], b[1], b[2]); const txt = b[3]; g.save(); g.globalAlpha = k; g.font = '600 21px Jost'; const w = g.measureText(txt).width + 30, h = 40, bx = px - w / 2, by = py - h - 16 - (1 - eo(k)) * 12;
+    g.fillStyle = b[4] || '#FFFFFF'; g.strokeStyle = HUE.ink; g.lineWidth = 2.5; g.beginPath(); g.roundRect(bx, by, w, h, 12); g.moveTo(px - 8, by + h); g.lineTo(px, by + h + 14); g.lineTo(px + 8, by + h); g.fill(); g.stroke(); g.fillStyle = b[4] || '#FFFFFF'; g.fillRect(px - 7, by + h - 3, 14, 4);
+    g.fillStyle = HUE.ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, px, by + h / 2 + 1); g.restore(); }
+  // numbered story markers: [x, y, n, active]
+  for (const m of S.marks || []) { const [px, py] = iso.P(m[0], m[1], .3); const on = m[3]; g.save(); g.globalAlpha = on ? 1 : .55; g.beginPath(); g.arc(px, py, on ? 22 : 16, 0, TAU); g.fillStyle = on ? HUE.data : '#FFFCF6'; g.fill(); g.lineWidth = 3; g.strokeStyle = HUE.ink; g.stroke(); g.fillStyle = HUE.ink; g.font = `700 ${on ? 22 : 17}px Jost`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(m[2]), px, py + 1); g.restore(); }
   // world pins
   for (const p of S.pins || []) { const k = clamp((now - p.t0) / 1.1); pin(iso, p.at[0], p.at[1], p.at[2] ?? .5, { title: p.title, num: p.num, unit: p.unit, dir: p.dir ?? 1, up: p.up ?? 110, len: p.len ?? 50, a: k * (p.fade ?? 1) > 0 ? k : 0, fade: p.fade ?? 1, ts: p.ts || 22, ns: p.ns || 40 }); }
   // tracked subject ring
@@ -329,13 +340,13 @@ export function drawOverlays(iso, t, S, now) {
   // duty-zone tint (slide: body cams). Each zone is shaded as a volume, then the officer is drawn on top in full colour
   if (a.zoneTint > .01) {
     const tint = (Z, c) => { const pts = []; Z.forEach(p => { pts.push(iso.P(p[0], p[1], 0)); pts.push(iso.P(p[0], p[1], 11)); }); const hull = pts.slice().sort((A, B) => A[0] - B[0] || A[1] - B[1]); const cr = (o, A, B) => (A[0] - o[0]) * (B[1] - o[1]) - (A[1] - o[1]) * (B[0] - o[0]); const lo = [], up = []; for (const q of hull) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); } for (const q of hull.slice().reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); } const poly = lo.slice(0, -1).concat(up.slice(0, -1)); g.save(); g.globalAlpha = a.zoneTint; g.fillStyle = c; g.beginPath(); poly.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill(); g.restore(); };
-    tint(ZONE3, 'rgba(120,120,128,.42)'); tint(ZONE4, 'rgba(66,128,214,.34)');
+    tint(CD?.Z3 || ZONE3, 'rgba(120,120,128,.30)'); tint(CD?.Z4 || ZONE4, 'rgba(66,128,214,.26)');
     if (S._officer) { const [ox, oy] = S._officer, [sx, sy] = iso.P(ox, oy, 0), k = iso.cam.k; g.save(); g.translate(sx, sy); g.scale(k, k); person(g, { h: 2.4, body: HUE.police, hat: 'cap', hatColor: '#2E3770', skin: '#B97B55', arm: .9 + .3 * Math.sin(t * 2) }); g.restore(); }
   }
   // body cam geofence demo: officer camera status chip
-  if (a.geo > .01 && S._officer) { const [ox, oy] = S._officer, inZ = ox < 21.6, [px, py] = iso.P(ox, oy, 2.6); g.save(); g.globalAlpha = a.geo; g.font = '600 20px Jost'; const label = inZ ? 'ZONE 3 · Z3-07 RECORDING' : 'ZONE 4 · CAMERA LOCKED'; const w = g.measureText(label).width + 44; g.fillStyle = inZ ? '#EEEEF0' : '#E2ECFA'; g.strokeStyle = inZ ? '#6E6E78' : '#3D78C9'; g.lineWidth = 2; g.beginPath(); g.roundRect(px - w / 2, py - 46, w, 36, 6); g.fill(); g.stroke(); g.beginPath(); g.arc(px - w / 2 + 18, py - 28, 7, 0, TAU); g.fillStyle = inZ ? (Math.sin(t * 6) > 0 ? '#D8452F' : '#F09A8C') : '#9A9095'; g.fill(); g.fillStyle = HUE.ink; g.textBaseline = 'middle'; g.fillText(label, px - w / 2 + 32, py - 27); g.restore(); }
+  if (a.geo > .01 && S._officer) { const [ox, oy] = S._officer, inZ = ox < (CD?.zoneX ?? 21.6), [px, py] = iso.P(ox, oy, 2.6); g.save(); g.globalAlpha = a.geo; g.font = '600 20px Jost'; const label = inZ ? 'ZONE 3 · Z3-07 RECORDING' : 'ZONE 4 · CAMERA LOCKED'; const w = g.measureText(label).width + 44; g.fillStyle = inZ ? '#EEEEF0' : '#E2ECFA'; g.strokeStyle = inZ ? '#6E6E78' : '#3D78C9'; g.lineWidth = 2; g.beginPath(); g.roundRect(px - w / 2, py - 46, w, 36, 6); g.fill(); g.stroke(); g.beginPath(); g.arc(px - w / 2 + 18, py - 28, 7, 0, TAU); g.fillStyle = inZ ? (Math.sin(t * 6) > 0 ? '#D8452F' : '#F09A8C') : '#9A9095'; g.fill(); g.fillStyle = HUE.ink; g.textBaseline = 'middle'; g.fillText(label, px - w / 2 + 32, py - 27); g.restore(); }
   // warning flags (limitations)
   if (a.warn > .01 && S.warnAt) S.warnAt.forEach(([x, y], i) => { const k = clamp(a.warn * 1.6 - i * .1); if (k <= 0) return; const [px, py] = iso.P(x, y, 0); const h = 70 * eo(k); g.save(); g.strokeStyle = HUE.ink; g.lineWidth = 2.5; g.beginPath(); g.moveTo(px, py); g.lineTo(px, py - h); g.stroke(); g.beginPath(); g.moveTo(px, py - h); g.lineTo(px + 30 * k, py - h + 11); g.lineTo(px, py - h + 22); g.closePath(); g.fillStyle = '#FBF4E6'; g.fill(); g.stroke(); g.font = '700 16px Jost'; g.fillStyle = HUE.ink; g.fillText('!', px + 7, py - h + 17); g.restore(); });
   // isotype rows
-  if (S.isotype && a.iso > .01) { const I = S.isotype, m = I.n * clamp(a.iso); if (I.bg) { g.save(); g.globalAlpha = clamp(a.iso * 3); g.fillStyle = '#FBF4E6'; g.fillRect(...I.bg); g.restore(); } for (let i = 0; i < I.n; i++) { const c = i % I.cols, r = (i / I.cols) | 0, on = i < m; const pop = on ? back(clamp(m - i), 2.4) : 0; if (pop <= 0) continue; g.save(); g.translate(I.x + c * I.gap, I.y + r * I.gap); g.scale(pop, pop); ICON.box(g, 0, 0, I.gap * .9, I.color, 1); g.restore(); } }
+  if (S.isotype && a.iso > .01) { const I = S.isotype, m = I.n * clamp(a.iso); if (I.bg) { g.save(); g.globalAlpha = clamp(a.iso * 3); g.fillStyle = '#FBF4E6'; g.fillRect(...I.bg); g.restore(); } for (let i = 0; i < I.n; i++) { const c = i % I.cols, r = (i / I.cols) | 0, on = i < m; const pop = on ? back(clamp(m - i), 2.4) : 0; if (pop <= 0) continue; g.save(); g.translate(I.x + c * I.gap, I.y + r * I.gap); g.scale(pop, pop); if (I.kind === 'coin') coin(g, 0, 0, I.gap * 1.05); else ICON.box(g, 0, 0, I.gap * .9, I.color, 1); g.restore(); } }
 }
